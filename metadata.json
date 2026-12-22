@@ -1,0 +1,6 @@
+{
+  "name": "Geometry Dash",
+  "description": "원작 감도와 물리 엔진을 그대로 구현한 리듬 액션 플랫포머 게임",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
