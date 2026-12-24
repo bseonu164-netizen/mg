@@ -238,3 +238,44 @@ test('crossing level length completes level with victory event', () => {
   assert.equal(sim.phase, 'complete');
   assert.equal(sim.progress, 100);
 });
+
+test('ufo mode flaps upward ONLY on fresh rising-edge taps, not continuous hold', () => {
+  const level = emptyLevel(80, 9);
+  const sim = createInitialSimState(1);
+  sim.mode = 'ufo';
+  sim.y = 3.0;
+  sim.vy = -5.0;
+  sim.onGround = false;
+  sim.coyoteTimer = 0;
+
+  // Fresh tap triggers instant midair upward impulse
+  const tapInput: InputState = { held: true, justPressedBuffer: PHYSICS.ORB_BUFFER_SEC, jumpBuffer: 0 };
+  stepPhysics(sim, level, tapInput, PHYSICS.FIXED_DT);
+  assert.ok(sim.vy > 12.0, `Expected strong upward UFO flap velocity, got ${sim.vy.toFixed(2)}`);
+
+  // Continuing to hold MUST fall due to gravity (never float continuously like Ship!)
+  runSteps(sim, level, tapInput, 0.55);
+  assert.ok(sim.vy < 0, `Expected UFO to fall while holding without new tap, got vy=${sim.vy.toFixed(2)}`);
+});
+
+test('ufo portal switches player cleanly into ufo mode and supports ceiling/floor glide', () => {
+  const level = emptyLevel(60, 9);
+  level.objects.push({ id: 1, type: 'portal_ufo', x: 3.0, y: 0.5, h: 6.5 });
+  const sim = createInitialSimState(1);
+  sim.x = 2.4;
+
+  runSteps(sim, level, { held: false, justPressedBuffer: 0, jumpBuffer: 0 }, 0.35);
+  assert.equal(sim.mode, 'ufo', 'Orange UFO portal should switch mode to ufo');
+  assert.equal(sim.phase, 'running');
+
+  // Survive ceiling/floor contact safely
+  sim.y = 8.0;
+  runSteps(sim, level, { held: false, justPressedBuffer: 0, jumpBuffer: 0 }, 0.15);
+  assert.equal(sim.phase, 'running');
+});
+
+test('all 10 stages exist and UFO stages feature portal_ufo', () => {
+  assert.equal(LEVELS.length, 10, 'Expected exactly 10 stages');
+  const ufoStages = LEVELS.filter((l) => l.objects.some((o) => o.type === 'portal_ufo'));
+  assert.ok(ufoStages.length >= 6, `Expected at least 6 stages featuring UFO mode, got ${ufoStages.length}`);
+});

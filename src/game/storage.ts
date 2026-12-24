@@ -122,6 +122,7 @@ export const EDITOR_TOOLS: EditorToolDef[] = [
   { id: 'orb_blue', label: '중력 오브', color: '#38bdf8' },
   { id: 'saw', label: '톱니바퀴', color: '#94a3b8' },
   { id: 'portal_ship', label: '비행 포탈', color: '#f43f5e' },
+  { id: 'portal_ufo', label: 'UFO 포탈', color: '#fb923c' },
   { id: 'portal_cube', label: '큐브 포탈', color: '#22c55e' },
   { id: 'portal_gravity_up', label: '반전 포탈', color: '#facc15' },
   { id: 'portal_gravity_down', label: '정상 포탈', color: '#38bdf8' },

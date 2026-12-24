@@ -1,6 +1,6 @@
 export type GamePhase = 'title' | 'playing' | 'paused' | 'victory';
 
-export type PlayerMode = 'cube' | 'ship';
+export type PlayerMode = 'cube' | 'ship' | 'ufo';
 
 export type SpeedKey = 'slow' | 'normal' | 'fast';
 
@@ -18,6 +18,7 @@ export type ObstacleType =
   | 'orb_blue'
   | 'portal_ship'
   | 'portal_cube'
+  | 'portal_ufo'
   | 'portal_gravity_down'
   | 'portal_gravity_up'
   | 'portal_speed_slow'
@@ -53,7 +54,7 @@ export interface LevelDefinition {
   id: string;
   index: number;
   name: string;
-  difficulty: '쉬움' | '보통' | '어려움';
+  difficulty: '쉬움' | '보통' | '어려움' | '익스트림';
   stars: number;
   bpm: number;
   /** Total length in block units to reach 100% / finish portal */
@@ -88,6 +89,7 @@ export interface InputState {
 export interface SimEvent {
   type:
     | 'jump'
+    | 'ufo_jump'
     | 'land'
     | 'pad_yellow'
     | 'pad_pink'

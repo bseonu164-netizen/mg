@@ -361,9 +361,13 @@ export class GameRenderer {
       this.drawEditorGrid(ctx, proj, level);
     }
 
-    // 4. Ceiling rail (only visible in Ship / Inverted Gravity / Editor / high jump camera)
+    // 4. Ceiling rail (only visible in Ship / UFO / Inverted Gravity / Editor / high jump camera)
     const showCeiling =
-      sim.mode === 'ship' || sim.gravityDir === -1 || isEditor || (!opts?.isTitleDemo && sim.y > 4.2);
+      sim.mode === 'ship' ||
+      sim.mode === 'ufo' ||
+      sim.gravityDir === -1 ||
+      isEditor ||
+      (!opts?.isTitleDemo && sim.y > 4.2);
     if (showCeiling) {
       this.drawCeiling(ctx, proj, level, camX);
     }
@@ -427,7 +431,7 @@ export class GameRenderer {
 
     // 11. Player Trail Ribbon + Shockwaves + Particles + Player Icon
     if (!isEditor) {
-      this.drawTrail(ctx, proj, palette.secondary, sim.mode === 'ship');
+      this.drawTrail(ctx, proj, palette.secondary, sim.mode === 'ship' || sim.mode === 'ufo');
       this.drawShockwaves(ctx, proj);
 
       if (sim.phase !== 'dead' || sim.hitstopTimer > 0) {
@@ -862,6 +866,7 @@ export class GameRenderer {
 
       case 'portal_ship':
       case 'portal_cube':
+      case 'portal_ufo':
       case 'portal_gravity_up':
       case 'portal_gravity_down':
       case 'portal_speed_slow':
@@ -875,6 +880,9 @@ export class GameRenderer {
         if (obj.type === 'portal_cube') {
           color = '#22c55e';
           label = 'CUBE';
+        } else if (obj.type === 'portal_ufo') {
+          color = '#fb923c';
+          label = 'UFO';
         } else if (obj.type === 'portal_gravity_up') {
           color = '#facc15';
           label = '▲';
@@ -916,9 +924,9 @@ export class GameRenderer {
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        // Crisp speed/mode chevron indicator
-        if (label.includes('×') || label === '▲' || label === '▼') {
-          ctx.font = `700 ${Math.round(tile * 0.4)}px "Chakra Petch", sans-serif`;
+        // Crisp speed/mode indicator inside portal
+        if (label.includes('×') || label === '▲' || label === '▼' || label === 'UFO') {
+          ctx.font = `700 ${Math.round(tile * (label === 'UFO' ? 0.30 : 0.40))}px "Chakra Petch", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffffff';
@@ -1005,7 +1013,7 @@ export class GameRenderer {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(sim.rotation);
-    ctx.scale(sim.scaleX, sim.scaleY * (sim.mode === 'ship' && sim.gravityDir === -1 ? -1 : 1));
+    ctx.scale(sim.scaleX, sim.scaleY * ((sim.mode === 'ship' || sim.mode === 'ufo') && sim.gravityDir === -1 ? -1 : 1));
 
     const p = whiteFlash ? '#ffffff' : palette.primary;
     const s = whiteFlash ? '#ffffff' : palette.secondary;
@@ -1023,6 +1031,50 @@ export class GameRenderer {
 
       // Selected geometric face detail
       this.drawCubeFace(ctx, iconId, sz, s);
+    } else if (sim.mode === 'ufo') {
+      // Iconic Geometry Dash domed UFO (Bird) saucer with mini cube pilot!
+      // Glass dome canopy
+      ctx.beginPath();
+      ctx.arc(0, -tile * 0.02, tile * 0.36, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#050811';
+      ctx.stroke();
+
+      // Mini pilot cube inside dome
+      const pz = tile * 0.34;
+      ctx.fillStyle = p;
+      ctx.strokeStyle = '#050811';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-pz / 2, -pz * 0.86, pz, pz * 0.78);
+      ctx.strokeRect(-pz / 2, -pz * 0.86, pz, pz * 0.78);
+      ctx.fillStyle = s;
+      ctx.fillRect(-pz * 0.25, -pz * 0.65, pz * 0.5, pz * 0.34);
+
+      // Wide saucer hull
+      ctx.beginPath();
+      ctx.ellipse(0, tile * 0.14, tile * 0.52, tile * 0.22, 0, 0, Math.PI * 2);
+      ctx.fillStyle = p;
+      ctx.fill();
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = '#050811';
+      ctx.stroke();
+
+      // Saucer rim lights
+      ctx.fillStyle = s;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.arc(i * tile * 0.25, tile * 0.15, tile * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle bottom propulsion dome
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.ellipse(0, tile * 0.34, tile * 0.18, tile * 0.09, 0, 0, Math.PI);
+      ctx.fill();
     } else {
       // Sleek Geometry Dash Ship with mini cube pilot riding inside!
       const sz = tile * 0.5;

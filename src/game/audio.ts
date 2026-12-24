@@ -297,6 +297,23 @@ export class GameAudio {
     osc.stop(now + 0.09);
   }
 
+  public playUfoJump(): void {
+    if (this.muted || !this.ctx || !this.sfxGain || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    const jitter = 0.95 + Math.random() * 0.1;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240 * jitter, now);
+    osc.frequency.exponentialRampToValueAtTime(590 * jitter, now + 0.085);
+    gain.gain.setValueAtTime(0.19, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
   public playPad(yellow: boolean): void {
     if (this.muted || !this.ctx || !this.sfxGain || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;

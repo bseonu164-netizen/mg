@@ -40,6 +40,12 @@ export const PHYSICS = {
   SHIP_MAX_VY: 11.4,
   SHIP_DAMP_ON_FLIP: 0.88,
 
+  // UFO (Bird) physics — authentic GD discrete rising-edge midair flap!
+  // Apex ~2.08 blocks per tap, crisp parabolic drop, holding does NOT hover.
+  UFO_GRAVITY: 44.5,
+  UFO_JUMP_VEL: 13.6,
+  UFO_MAX_FALL: 16.5,
+
   // Timing & input windows
   JUMP_BUFFER_SEC: 0.125,
   ORB_BUFFER_SEC: 0.135,
@@ -289,6 +295,25 @@ export function stepPhysics(
     sim.vy -= PHYSICS.CUBE_GRAVITY * gDir * dt;
     if (gDir === 1 && sim.vy < -PHYSICS.CUBE_MAX_FALL) sim.vy = -PHYSICS.CUBE_MAX_FALL;
     if (gDir === -1 && sim.vy > PHYSICS.CUBE_MAX_FALL) sim.vy = PHYSICS.CUBE_MAX_FALL;
+  } else if (sim.mode === 'ufo') {
+    // Authentic GD UFO mode: ONLY fresh tap/click (rising edge) fires a midair flap!
+    // Holding the button does NOT continuously thrust like Ship mode.
+    if (input.justPressedBuffer > 0) {
+      input.justPressedBuffer = 0;
+      input.jumpBuffer = 0;
+      sim.vy = PHYSICS.UFO_JUMP_VEL * gDir;
+      sim.onGround = false;
+      sim.coyoteTimer = 0;
+      sim.scaleX = 1.16;
+      sim.scaleY = 0.84;
+      sim.pulse = 0.45;
+      sim.events.push({ type: 'ufo_jump', x: sim.x + 0.5, y: sim.y + (gDir === 1 ? 0.15 : 0.85) });
+    }
+
+    // Apply parabolic UFO gravity (works cleanly in both normal and inverted gravity)
+    sim.vy -= PHYSICS.UFO_GRAVITY * gDir * dt;
+    if (sim.vy > PHYSICS.UFO_MAX_FALL) sim.vy = PHYSICS.UFO_MAX_FALL;
+    if (sim.vy < -PHYSICS.UFO_MAX_FALL) sim.vy = -PHYSICS.UFO_MAX_FALL;
   } else {
     // Ship mode: hold to thrust opposite gravity, release to fall with gravity
     const accel = input.held
@@ -332,7 +357,7 @@ export function stepPhysics(
     if (sim.vy < 0) sim.vy = 0;
     if (gDir === 1) {
       sim.onGround = true;
-    } else if (sim.mode === 'ship') {
+    } else if (sim.mode === 'ship' || sim.mode === 'ufo') {
       sim.onGround = true;
     }
   }
@@ -344,7 +369,7 @@ export function stepPhysics(
     if (sim.vy > 0) sim.vy = 0;
     if (gDir === -1) {
       sim.onGround = true;
-    } else if (sim.mode === 'ship') {
+    } else if (sim.mode === 'ship' || sim.mode === 'ufo') {
       sim.onGround = true;
     }
   }
@@ -543,17 +568,24 @@ export function stepPhysics(
       }
 
       case 'portal_ship':
-      case 'portal_cube': {
+      case 'portal_cube':
+      case 'portal_ufo': {
         if (sim.usedObjectIds.has(obj.id)) break;
         const b = { x1: obj.x - 0.35, y1: obj.y, x2: obj.x + 0.55, y2: obj.y + (obj.h ?? 3.2) };
         if (rectsOverlap(px1, py1, px2, py2, b.x1, b.y1, b.x2, b.y2)) {
           sim.usedObjectIds.add(obj.id);
-          const nextMode = obj.type === 'portal_ship' ? 'ship' : 'cube';
+          const nextMode =
+            obj.type === 'portal_ship'
+              ? 'ship'
+              : obj.type === 'portal_ufo'
+                ? 'ufo'
+                : 'cube';
           if (sim.mode !== nextMode) {
             sim.mode = nextMode;
             sim.vy *= 0.45;
             sim.portalFlash = 0.55;
-            sim.portalFlashColor = nextMode === 'ship' ? '#f43f5e' : '#22c55e';
+            sim.portalFlashColor =
+              nextMode === 'ship' ? '#f43f5e' : nextMode === 'ufo' ? '#fb923c' : '#22c55e';
             sim.pulse = 1;
             sim.events.push({ type: 'portal_mode', x: obj.x, y: pcy });
           }
@@ -638,15 +670,19 @@ export function stepPhysics(
       const diff = target - sim.rotation;
       sim.rotation += diff * Math.min(1, dt * 32);
     }
+  } else if (sim.mode === 'ufo') {
+    // UFO tilts subtly with vertical impulse, staying upright & readable
+    const targetAngle = Math.max(-0.42, Math.min(0.42, Math.atan2(-sim.vy * 0.45, speed * 1.15)));
+    sim.rotation += (targetAngle - sim.rotation) * Math.min(1, dt * 14);
   } else {
     // Ship smoothly tilts toward velocity vector
     const targetAngle = Math.max(-0.62, Math.min(0.62, Math.atan2(-sim.vy * 0.75, speed * 0.95)));
     sim.rotation += (targetAngle - sim.rotation) * Math.min(1, dt * 16);
   }
 
-  // Smooth vertical camera follow (keeps ground framed cleanly, lifts in ship/high sections)
+  // Smooth vertical camera follow (keeps ground framed cleanly, lifts in ship/ufo/high sections)
   let targetCamY = 0;
-  if (sim.mode === 'ship') {
+  if (sim.mode === 'ship' || sim.mode === 'ufo') {
     targetCamY = Math.max(0, Math.min(level.ceilingY - 8.2, (level.ceilingY - 9) * 0.5 + 0.5));
   } else if (sim.gravityDir === -1) {
     targetCamY = Math.max(0, level.ceilingY - 8.2);
