@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Geometry Dash 2.2</title>
+  <meta name="theme-color" content="#050b1f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #070d1f;
@@ -38,8 +42,27 @@
       overflow: hidden;
       background: var(--bg-dark);
       color: var(--text);
-      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+      font-family: "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
       touch-action: none;
+    }
+
+    /* Sleek dark scrollbars matching the game palette */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(5, 11, 29, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.42); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(125, 255, 0, 0.65); }
+
+    .gd-title, .gd-stage-name, .hud-text, .gd-entry-banner-title, .match-countdown-num {
+      font-family: "Chakra Petch", "Noto Sans KR", system-ui, sans-serif;
+    }
+
+    .tabular, .hud-text, .stat-inline strong, .sens-val, #onlineCountLabel {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
     }
 
     canvas {
@@ -68,14 +91,14 @@
 
     .card {
       width: 100%;
-      max-width: 960px;
-      max-height: calc(100vh - 96px);
+      max-width: 1260px;
+      max-height: calc(100vh - 82px);
       overflow-y: auto;
-      background: var(--panel);
-      border: 3px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 18px 48px rgba(0,0,0,0.65);
+      background: linear-gradient(180deg, rgba(11, 22, 52, 0.96) 0%, rgba(7, 14, 34, 0.96) 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.78);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 22px 54px rgba(0,0,0,0.68);
     }
 
     .card-narrow {
@@ -135,7 +158,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
     }
 
     .gd-nav-arrow {
@@ -161,14 +184,14 @@
       flex: 1;
       border-radius: 15px;
       border: 3.5px solid #ffffff;
-      padding: 18px 20px;
+      padding: 13px 18px;
       box-shadow: inset 0 3px 0 rgba(255,255,255,0.32), 0 8px 0 rgba(0,0,0,0.52);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      min-height: 152px;
+      min-height: 122px;
     }
 
     .gd-stage-left {
@@ -274,7 +297,7 @@
       display: flex;
       justify-content: center;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -440,9 +463,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
-      background: rgba(5, 11, 29, 0.88);
-      border-bottom: 2px solid rgba(255,255,255,0.22);
+      min-height: 52px;
+      padding: 8px 16px;
+      background: rgba(5, 11, 29, 0.94);
+      border-bottom: 1.5px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.38);
       flex-wrap: wrap;
     }
 
@@ -465,18 +490,95 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Sensitivity control widget */
+    .sens-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .sens-ctrl input[type="range"] {
+      width: 78px;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    .sens-val {
+      min-width: 34px;
+      text-align: right;
+      color: var(--lime);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sens-panel {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(255,255,255,0.18);
+      text-align: left;
+    }
+
+    .sens-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #bae6fd;
+      margin-bottom: 6px;
+    }
+
+    .sens-panel input[type="range"] {
+      width: 100%;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    .sens-presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .sens-preset-btn {
+      flex: 1;
+      padding: 4px 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sens-preset-btn.active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: rgba(20, 51, 8, 0.9);
+    }
+
     /* Main Menu Tabs */
     .tab-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
       flex: 1;
       min-width: 140px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 2px solid var(--border-dim);
       background: #091431;
@@ -484,43 +586,70 @@
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
     }
 
     .tab-btn.active {
-      background: #1d4ed8;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
       border-color: var(--amber);
       color: #fff;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
     }
 
     /* Grids */
     .level-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    #officialGrid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1060px) {
+      #officialGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      #officialGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 440px) {
+      #officialGrid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .level-card {
-      background: var(--panel-soft);
+      background: linear-gradient(180deg, rgba(16, 32, 74, 0.92) 0%, rgba(9, 19, 46, 0.95) 100%);
       border: 2px solid var(--border-dim);
       border-radius: 11px;
-      padding: 14px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      transition: transform 110ms ease, border-color 110ms ease, box-shadow 110ms ease;
     }
 
     .level-card:hover {
       border-color: var(--amber);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
     }
 
     .level-title {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 900;
       color: #fff;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
     }
 
     .level-meta {
@@ -565,11 +694,20 @@
     }
 
     .hud-bar {
+      position: relative;
       width: 100%;
-      height: 14px;
+      height: 15px;
       border-radius: 999px;
       border: 2px solid rgba(255,255,255,0.88);
-      background: rgba(0,0,0,0.58);
+      background: rgba(2, 6, 23, 0.68);
+      overflow: visible;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+
+    .hud-bar-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
       overflow: hidden;
     }
 
@@ -578,7 +716,37 @@
       width: 100%;
       transform-origin: left center;
       transform: scaleX(0);
-      background: var(--lime);
+      background: linear-gradient(90deg, #4ade80, #7dff00);
+      box-shadow: 0 0 10px rgba(125,255,0,0.55);
+    }
+
+    .hud-rival-marker {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: #fb923c;
+      border: 2px solid #ffffff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px rgba(251, 146, 60, 0.9);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hud-self-marker {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #ecfccb;
+      border: 1.5px solid #04101d;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
     }
 
     .hud-text {
@@ -888,16 +1056,759 @@
       flex-direction: column;
       gap: 10px;
     }
+
+    /* Music settings modal */
+    #musicModal {
+      z-index: 60;
+    }
+
+    .music-modal-card {
+      width: min(520px, 100%);
+      max-height: min(88dvh, 640px);
+      overflow-y: auto;
+      text-align: left;
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    .music-active-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(125, 255, 0, 0.5);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .music-active-bar strong {
+      color: var(--lime);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .music-mode-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .music-mode-btn:hover {
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #ffffff;
+    }
+
+    .music-mode-btn.active {
+      border-color: var(--lime);
+      background: rgba(125, 255, 0, 0.18);
+      color: #ecfccb;
+    }
+
+    .music-vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .music-vol-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    .music-vol-val {
+      min-width: 38px;
+      text-align: right;
+      color: #7dff00;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .music-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 10px;
+    }
+
+    .music-track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .music-track-row:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .music-track-row.selected {
+      border-color: var(--lime);
+      background: rgba(125, 255, 0, 0.14);
+    }
+
+    .music-track-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .music-track-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-track-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .music-file-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 2px dashed rgba(56, 189, 248, 0.65);
+      background: rgba(8, 22, 48, 0.72);
+    }
+
+    .music-file-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #bae6fd;
+      word-break: break-all;
+    }
+
+    .music-file-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .music-file-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    .music-btn-override {
+      border-color: var(--lime) !important;
+      color: #ecfccb !important;
+    }
+
+    /* Viral / Duel / Skin styles */
+    #duelModal, #skinModal {
+      z-index: 62;
+    }
+
+    .duel-modal-card {
+      width: min(860px, 96vw);
+      max-height: min(90dvh, 720px);
+      overflow-y: auto;
+      text-align: left;
+      border-color: rgba(251, 146, 60, 0.78);
+    }
+
+    .skin-modal-card {
+      width: min(520px, 96vw);
+      max-height: min(88dvh, 660px);
+      overflow-y: auto;
+      text-align: left;
+      border-color: rgba(232, 121, 249, 0.78);
+    }
+
+    .duel-layout-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .duel-layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .duel-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .duel-mode-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .duel-mode-btn {
+      flex: 1 1 calc(33.33% - 6px);
+      min-width: 96px;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 110ms ease, border-color 110ms ease, background 110ms ease;
+    }
+
+    .duel-mode-btn:hover {
+      border-color: rgba(251, 146, 60, 0.75);
+      color: #fff;
+    }
+
+    .duel-mode-btn.active {
+      border-color: #fb923c;
+      background: rgba(251, 146, 60, 0.24);
+      color: #ffedd5;
+      box-shadow: 0 0 12px rgba(251, 146, 60, 0.28);
+    }
+
+    .duel-box {
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .duel-box-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #fdba74;
+    }
+
+    @keyframes inviteSlideIn {
+      from { opacity: 0; transform: translateX(28px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .skin-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #071330, #16143a);
+      border: 1.5px solid rgba(232, 121, 249, 0.45);
+    }
+
+    .skin-swatch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .skin-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 2.5px solid rgba(255,255,255,0.28);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+
+    .skin-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(255,255,255,0.6);
+    }
+
+    .skin-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .skin-choice-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .skin-choice-btn.active {
+      border-color: var(--lime);
+      background: rgba(125, 255, 0, 0.2);
+      color: #ecfccb;
+    }
+
+    .vic-duel-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      border: 2px solid var(--lime);
+      background: rgba(125, 255, 0, 0.2);
+      color: #ecfccb;
+    }
+
+    /* Live Server Online Players & Real-Time Invite UI */
+    .online-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .online-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .online-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .online-color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid #fff;
+      flex-shrink: 0;
+    }
+    .online-name {
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .online-status {
+      font-size: 10px;
+      font-weight: 800;
+      color: #86efac;
+      white-space: nowrap;
+    }
+    .online-status.busy {
+      color: #fdba74;
+    }
+    .invite-popup {
+      position: fixed;
+      top: 64px;
+      right: 16px;
+      z-index: 90;
+      width: min(350px, calc(100vw - 32px));
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.98), rgba(30, 27, 75, 0.96));
+      border: 2px solid #fb923c;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 18px rgba(251, 146, 60, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      color: #fff;
+      animation: inviteSlideIn 190ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .invite-popup-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fdba74;
+    }
+    .invite-popup-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+    .invite-popup-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .outgoing-invite-bar {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 84;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+    .match-countdown {
+      position: fixed;
+      inset: 0;
+      z-index: 76;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: rgba(2, 6, 23, 0.35);
+    }
+    .match-countdown-num {
+      font-size: 92px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.85), 0 0 28px rgba(251, 146, 60, 0.75);
+      line-height: 1;
+    }
+    .match-countdown-sub {
+      margin-top: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid #fb923c;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffedd5;
+    }
+
+    .vic-duel-badge.lose {
+      border-color: #fb7185;
+      background: rgba(244, 63, 94, 0.22);
+      color: #ffe4e6;
+    }
+
+    /* Compact Daily Challenge Strip + Shared Challenge Banner */
+    .daily-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 13px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.34) 0%, rgba(234, 88, 12, 0.28) 55%, rgba(15, 23, 42, 0.88) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      flex-wrap: wrap;
+    }
+    .daily-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .daily-tag {
+      font-size: 11px;
+      font-weight: 900;
+      color: #0b1634;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .daily-tag.done {
+      background: linear-gradient(180deg, #a3e635 0%, #4ade80 100%);
+    }
+    .daily-stage {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .daily-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fef08a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .streak-chip {
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffedd5;
+      background: rgba(234, 88, 12, 0.38);
+      border: 1px solid rgba(251, 146, 60, 0.72);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .daily-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .shared-challenge-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.28) 0%, rgba(125, 255, 0, 0.16) 100%);
+      border: 2px solid #38bdf8;
+      color: #f0f9ff;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+    .title-chip {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #0b1634;
+      background: linear-gradient(180deg, #fde047 0%, #fb923c 100%);
+      vertical-align: middle;
+    }
+
+    /* Rank / Quests / Achievements Modal */
+    #rankModal {
+      z-index: 64;
+    }
+    .rank-modal-card {
+      width: min(860px, 96vw);
+      max-height: calc(100vh - 38px);
+      overflow-y: auto;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0b1634 0%, #070e22 100%);
+      border: 2.5px solid #fde047;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #fff;
+    }
+    .rank-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .rank-tab-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 110ms ease, background 110ms ease, color 110ms ease;
+    }
+    .rank-tab-btn.active {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fef08a;
+    }
+    .rank-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      font-size: 12px;
+      font-weight: 800;
+      color: #e0f2fe;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+    }
+    .rank-row.me {
+      border-color: rgba(125, 255, 0, 0.72);
+      background: rgba(20, 48, 28, 0.62);
+    }
+    .rank-pos {
+      width: 30px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #94a3b8;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-pos.top1 { color: #fde047; }
+    .rank-pos.top2 { color: #e2e8f0; }
+    .rank-pos.top3 { color: #fdba74; }
+    .rank-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+    .quest-card {
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .quest-card.ready {
+      border-color: #7dff00;
+      box-shadow: 0 0 12px rgba(125, 255, 0, 0.18);
+    }
+    .quest-prog-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .quest-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #7dff00);
+      transition: width 200ms ease;
+    }
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+    @media (max-width: 720px) {
+      .ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ach-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0.62;
+    }
+    .ach-card.unlocked {
+      opacity: 1;
+      border-color: rgba(251, 191, 36, 0.7);
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.94), rgba(55, 48, 163, 0.35));
+    }
+    .ach-card.equipped {
+      border-color: #7dff00;
+      box-shadow: 0 0 12px rgba(125, 255, 0, 0.22);
+    }
+    .ach-name {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .ach-desc {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .topbar .btn-sm {
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+    .sens-ctrl input[type="range"] {
+      width: 58px;
+    }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas" tabindex="0" aria-label="Geometry Dash 2.2 게임 화면"></canvas>
 
   <!-- 1. 지메 스타일 타이틀 & 간편 닉네임 로그인 화면 -->
-  <div id="loginScreen" class="screen-overlay" style="justify-content:center;gap:14px;">
+  <div id="loginScreen" class="screen-overlay" style="justify-content:center;gap:14px;padding-bottom:205px;">
     <div style="text-align:center;">
       <h1 class="gd-title">GEOMETRY<br /><span class="gd-title-sub">DASH 2.2</span></h1>
-      <p class="gd-subtitle">공식 10스테이지 (EXTREME DEMON) · 8종 모드 · 맵 에디터</p>
+      <p class="gd-subtitle">공식 10스테이지 (EXTREME DEMON) · 8종 모드 · 실시간 1:1 대결</p>
     </div>
     <div class="gd-login-box">
       <div class="stack">
@@ -910,7 +1821,7 @@
         </button>
       </div>
       <p style="margin:12px 0 0;font-size:11px;color:#94a3b8;font-weight:700;text-align:center;">
-        닉네임별 진행률·시도 횟수·게시 맵이 localStorage에 자동 저장됩니다.
+        진행률·스킨은 자동 저장되며 커뮤니티·대결은 실시간 클라우드 연동됩니다.
       </p>
     </div>
   </div>
@@ -918,28 +1829,49 @@
   <!-- 로그인 후 상단 계정 바 -->
   <div id="accountBar" class="topbar hidden">
     <div class="topbar-left">
-      <span class="stat-inline">플레이어: <strong id="acctNick">-</strong></span>
-      <span class="stat-inline">최고 진행률: <strong id="acctBest">0%</strong></span>
-      <span class="stat-inline">총 시도: <strong id="acctAttempts">0</strong></span>
+      <span class="stat-inline">플레이어: <strong id="acctNick">-</strong><span id="acctTitleChip" class="title-chip hidden"></span></span>
+      <span class="stat-inline">최고: <strong id="acctBest">0%</strong></span>
+      <span class="stat-inline">★ <strong id="acctStars">0</strong></span>
+      <span class="stat-inline">시도: <strong id="acctAttempts">0</strong></span>
     </div>
     <div class="topbar-right">
-      <button id="downloadHtmlBtn" type="button" class="btn btn-dark btn-sm">단일 HTML 저장</button>
-      <button id="globalMuteBtn" type="button" class="btn btn-dark btn-sm">소리 켜짐</button>
-      <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">로그아웃 / 닉네임 변경</button>
+      <label class="sens-ctrl" title="조작 감도 조절 (0.5x ~ 2.0x)">
+        <span>감도</span>
+        <input id="sensSliderTop" type="range" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="조작 감도 조절" />
+        <span id="sensValTop" class="sens-val">1.0x</span>
+      </label>
+      <button id="globalRankBtn" type="button" class="btn btn-dark btn-sm" style="border-color:#fde047;color:#fef08a;" title="실시간 랭킹 · 일일 미션 · 업적 칭호">🏆 랭킹</button>
+      <button id="globalDuelBtn" type="button" class="btn btn-orange btn-sm" title="친구 고스트 대결 · 도전장 공유">⚔ 대결</button>
+      <button id="globalSkinBtn" type="button" class="btn btn-dark btn-sm" title="아이콘 색상·얼굴·트레일 꾸미기">✦ 스킨</button>
+      <button id="globalMusicBtn" type="button" class="btn btn-blue btn-sm" title="게임 노래 설정 (기본/내장/파일)">♪ 노래</button>
+      <button id="downloadHtmlBtn" type="button" class="btn btn-dark btn-sm" title="오프라인 HTML 파일 저장">저장</button>
+      <button id="globalMuteBtn" type="button" class="btn btn-dark btn-sm">소리</button>
+      <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">나가기</button>
     </div>
   </div>
 
   <!-- 2. 메인 메뉴 (3탭) -->
   <div id="menuScreen" class="screen-overlay hidden" style="padding-top:68px;">
     <div class="card">
-      <div class="row-between" style="margin-bottom:14px;">
+      <div class="row-between" style="margin-bottom:10px;">
         <div>
-          <h2 style="margin:0;font-size:24px;font-weight:900;">Geometry Dash 2.2</h2>
-          <div style="font-size:12px;color:#bae6fd;font-weight:700;margin-top:2px;">
-            플레이 중 숫자 1~8 키로 8종 모드 즉시 변신 테스트 가능
+          <h2 style="margin:0;font-size:22px;font-weight:900;">Geometry Dash 2.2</h2>
+          <div style="font-size:11.5px;color:#bae6fd;font-weight:700;margin-top:2px;">
+            숫자 1~8 키로 8종 모드 즉시 변신 · 매일 새 챌린지 & 실시간 1:1 대결
           </div>
         </div>
-        <button id="openEditorQuickBtn" type="button" class="btn btn-orange">새 맵 만들기</button>
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+          <button id="menuInviteLinkBtn" type="button" class="btn btn-blue btn-sm">🔗 친구 초대 링크</button>
+          <button id="openEditorQuickBtn" type="button" class="btn btn-orange btn-sm">새 맵 만들기</button>
+        </div>
+      </div>
+
+      <div id="sharedChallengeBanner" class="shared-challenge-banner hidden">
+        <span id="sharedChallengeText">친구 도전장이 도착했습니다!</span>
+        <div style="display:flex;gap:6px;">
+          <button id="sharedChallengePlayBtn" type="button" class="btn btn-primary btn-sm">▶ 바로 도전</button>
+          <button id="sharedChallengeCloseBtn" type="button" class="btn btn-dark btn-sm">닫기</button>
+        </div>
       </div>
 
       <div class="tab-row" role="tablist">
@@ -948,8 +1880,9 @@
         <button id="tabEditor" type="button" class="tab-btn" role="tab">맵 에디터 (크리에이트)</button>
       </div>
 
-      <!-- 탭 1: 공식 스테이지 (지메 스타일 캐러셀 + 10스테이지 목록) -->
+      <!-- 탭 1: 공식 스테이지 (오늘의 챌린지 + 캐러셀 + 10스테이지 목록) -->
       <div id="paneOfficial">
+        <div id="dailyChallengeStrip" class="daily-strip"></div>
         <div id="officialCarousel" class="gd-carousel"></div>
         <div id="officialDots" class="gd-stage-dots"></div>
         <div id="officialGrid" class="level-grid"></div>
@@ -957,13 +1890,18 @@
 
       <!-- 탭 2: 커뮤니티 맵 게시판 -->
       <div id="paneCommunity" class="hidden">
-        <div class="row-between" style="margin-bottom:12px;">
-          <div style="font-size:13px;font-weight:700;color:#bae6fd;">
-            유저들이 게시한 맵 목록 (제목 · 제작자 · 좋아요 · 클리어율)
+        <div class="row-between" style="margin-bottom:10px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.82);border:1.5px solid rgba(56,189,248,0.45);">
+          <div style="font-size:12px;font-weight:800;color:#bae6fd;">
+            <span id="cloudStatusText">🌐 친구 기기와 실시간 클라우드 공유 켜짐</span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="importCodeOpenBtn" type="button" class="btn btn-blue btn-sm">맵 코드 불러오기 (붙여넣기)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="cloudAuthBtn" type="button" class="btn btn-primary btn-sm">Google 로그인 (게시/좋아요)</button>
+            <button id="importCodeOpenBtn" type="button" class="btn btn-blue btn-sm">맵 코드 불러오기</button>
           </div>
+        </div>
+        <div id="cloudLegacyBanner" class="hidden" style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(249,115,22,0.18);border:1.5px solid #fb923c;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span id="cloudLegacyText" style="font-size:12px;font-weight:800;color:#ffedd5;">이 기기에만 저장된 맵이 있습니다. 클라우드에 올려야 친구에게 보입니다!</span>
+          <button id="cloudUploadLegacyBtn" type="button" class="btn btn-orange btn-sm">☁ 기존 맵 친구에게 공유하기</button>
         </div>
         <div id="communityGrid" class="level-grid"></div>
       </div>
@@ -987,7 +1925,11 @@
     <div class="hud-top">
       <div class="hud-text" id="hudLevelName">-</div>
       <div class="hud-bar-wrap">
-        <div class="hud-bar"><div id="hudBarFill" class="hud-bar-fill"></div></div>
+        <div class="hud-bar">
+          <div class="hud-bar-clip"><div id="hudBarFill" class="hud-bar-fill"></div></div>
+          <div id="hudRivalMarker" class="hud-rival-marker hidden" title="상대 위치"></div>
+          <div id="hudSelfMarker" class="hud-self-marker"></div>
+        </div>
         <span id="hudPct" class="hud-text" style="min-width:44px;text-align:right;">0%</span>
       </div>
       <div class="hud-controls">
@@ -1003,6 +1945,9 @@
         <span id="hudAttempt">시도 1</span>
         <span id="hudModeLabel" class="mode-chip">1: 큐브</span>
         <span id="hudCoinLabel" class="mode-chip hidden" style="border-color:#facc15;color:#fde047;">★ 0/0</span>
+        <span id="hudDuelLabel" class="mode-chip hidden" style="border-color:#fb923c;color:#fed7aa;">VS</span>
+        <span id="hudComboLabel" class="mode-chip hidden" style="border-color:#e879f9;color:#f5d0fe;">CLOSE x1</span>
+        <span id="hudCpsLabel" class="mode-chip" style="border-color:#38bdf8;color:#bae6fd;">CPS 0</span>
         <span id="hudFlagsLabel" style="font-size:11px;color:#fde047;"></span>
       </div>
       <div class="mode-pill-strip">
@@ -1028,6 +1973,7 @@
         </select>
         <select id="edBeatSelect" style="width:auto;padding:5px 8px;font-size:12px;" title="음악 트랙 선택" aria-label="음악 트랙 선택"></select>
         <button id="edMusicPreviewBtn" type="button" class="btn btn-blue btn-sm" aria-pressed="false" title="선택한 음악 미리듣기">♪ 미리듣기</button>
+        <button id="edCustomMusicBtn" type="button" class="btn btn-dark btn-sm" title="내 기기 노래 파일·전체 노래 설정">내 노래</button>
         <div class="len-ctrl" title="맵 길이 조절 (60 ~ 800칸)">
           <span>길이</span>
           <button id="edLenMinusBtn" type="button" class="len-btn" aria-label="길이 줄이기">−</button>
@@ -1079,9 +2025,28 @@
   <div id="pauseModal" class="modal-backdrop hidden">
     <div class="card card-narrow">
       <h2 id="pauseTitle" style="margin:0 0 6px;font-size:28px;font-weight:900;">일시정지</h2>
-      <p id="pauseStats" style="margin:0 0 18px;color:#7dff00;font-weight:800;font-size:14px;">진행률 0%</p>
+      <p id="pauseStats" style="margin:0 0 12px;color:#7dff00;font-weight:800;font-size:14px;">진행률 0%</p>
+      <div class="sens-panel">
+        <div class="sens-panel-head">
+          <span>조작 감도 (반응·상하 속도)</span>
+          <strong id="sensValPause" class="sens-val">1.0x</strong>
+        </div>
+        <input id="sensSliderPause" type="range" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="일시정지 조작 감도 조절" />
+        <div class="sens-presets">
+          <button type="button" class="sens-preset-btn" data-sens="0.7">부드럽게</button>
+          <button type="button" class="sens-preset-btn active" data-sens="1.0">기본</button>
+          <button type="button" class="sens-preset-btn" data-sens="1.4">빠름</button>
+          <button type="button" class="sens-preset-btn" data-sens="1.8">초민감</button>
+        </div>
+      </div>
       <div class="stack">
         <button id="resumeBtn" type="button" class="btn btn-primary" style="width:100%;">계속하기</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button id="pauseDuelBtn" type="button" class="btn btn-orange btn-sm">⚔ 대결/도전장</button>
+          <button id="pauseSkinBtn" type="button" class="btn btn-dark btn-sm">✦ 스킨</button>
+        </div>
+        <button id="pauseMusicBtn" type="button" class="btn btn-blue" style="width:100%;">♪ 노래 설정</button>
+        <button id="pauseShareCardBtn" type="button" class="btn btn-dark btn-sm" style="width:100%;">🖼 현재 기록 이미지 저장 (PNG)</button>
         <button id="pauseRestartBtn" type="button" class="btn btn-blue" style="width:100%;">처음부터 다시</button>
         <button id="pauseEditorBtn" type="button" class="btn btn-orange hidden" style="width:100%;">에디터로 돌아가기</button>
         <button id="pauseMenuBtn" type="button" class="btn btn-dark" style="width:100%;">메인 메뉴로</button>
@@ -1092,10 +2057,14 @@
   <!-- 클리어 모달 -->
   <div id="victoryModal" class="modal-backdrop hidden">
     <div class="card card-narrow" style="border-color:var(--lime);">
+      <div id="vicDuelResult" class="vic-duel-badge hidden">VS WIN!</div>
       <h2 id="victoryTitle" style="margin:0 0 8px;font-size:28px;font-weight:900;color:var(--lime);">스테이지 클리어!</h2>
-      <p id="victoryStats" style="margin:0 0 18px;font-size:15px;font-weight:800;">시도 1 · 100%</p>
+      <p id="victoryStats" style="margin:0 0 14px;font-size:14px;font-weight:800;line-height:1.5;">시도 1 · 100%</p>
       <div class="stack">
-        <button id="vicReplayBtn" type="button" class="btn btn-primary" style="width:100%;">다시 하기</button>
+        <button id="vicShareCardBtn" type="button" class="btn btn-orange" style="width:100%;">🖼 결과 이미지 저장 (자랑용 PNG)</button>
+        <button id="vicShareLinkBtn" type="button" class="btn btn-primary" style="width:100%;">🔗 친구에게 도전 링크 복사</button>
+        <button id="vicChallengeBtn" type="button" class="btn btn-blue" style="width:100%;">⚔ 친구에게 도전장 코드 복사</button>
+        <button id="vicReplayBtn" type="button" class="btn btn-dark" style="width:100%;">다시 하기</button>
         <button id="vicEditorBtn" type="button" class="btn btn-orange hidden" style="width:100%;">에디터로 돌아가기</button>
         <button id="vicMenuBtn" type="button" class="btn btn-dark" style="width:100%;">메인 메뉴로</button>
       </div>
@@ -1132,6 +2101,180 @@
         <button id="confirmImportBtn" type="button" class="btn btn-primary" style="width:100%;">불러와서 커뮤니티에 추가</button>
         <button id="closeImportBtn" type="button" class="btn btn-dark" style="width:100%;">취소</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 친구 고스트 대결 / 도전장 공유 모달 (2열 와이드 레이아웃) -->
+  <div id="duelModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="duelModalTitle">
+    <div class="card duel-modal-card">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h2 id="duelModalTitle" style="margin:0;font-size:21px;font-weight:900;">⚔ 친구 대결 · 온라인 멀티플레이</h2>
+        <button id="closeDuelModalTopBtn" type="button" class="btn btn-dark btn-sm" aria-label="대결 창 닫기">✕</button>
+      </div>
+      <div class="duel-layout-grid">
+        <div class="duel-col">
+          <div class="duel-box" style="border-color:rgba(74,222,128,0.52);background:rgba(6,44,31,0.34);">
+            <div class="row-between" style="margin:0;">
+              <div class="duel-box-title" style="color:#86efac;">🟢 지금 접속 중인 사람들 (<span id="onlineCountLabel">0</span>명)</div>
+              <button id="onlineSignInBtn" type="button" class="btn btn-primary btn-sm hidden" style="padding:4px 9px;font-size:11px;">Google 로그인</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span style="font-size:11px;font-weight:800;color:#bbf7d0;white-space:nowrap;">초대 스테이지</span>
+              <select id="duelStageSelect" style="flex:1;min-width:140px;padding:6px 9px;font-size:12px;"></select>
+            </div>
+            <div id="onlinePlayersList" class="online-list" style="max-height:178px;"></div>
+          </div>
+          <div class="duel-box" style="border-color:rgba(251,146,60,0.5);">
+            <div class="row-between" style="margin:0;">
+              <div class="duel-box-title">솔로 · 스마트 AI 봇 / 고스트</div>
+              <strong id="duelActiveSummary" style="font-size:11px;color:#ffedd5;">꺼짐</strong>
+            </div>
+            <div class="duel-mode-grid">
+              <button type="button" class="duel-mode-btn" data-rival="off">꺼짐</button>
+              <button type="button" class="duel-mode-btn" data-rival="pb">내 최고기록</button>
+              <button type="button" class="duel-mode-btn" data-rival="bot_easy">초보 봇 70%</button>
+              <button type="button" class="duel-mode-btn" data-rival="bot_pro">고수 봇 92%</button>
+              <button type="button" class="duel-mode-btn" data-rival="bot_demon">데몬 봇 100%</button>
+              <button type="button" class="duel-mode-btn hidden" id="duelFriendModeBtn" data-rival="friend">친구 고스트</button>
+            </div>
+          </div>
+        </div>
+        <div class="duel-col">
+          <div class="duel-box">
+            <div class="duel-box-title">1. 내 도전장 코드 · 클라우드 공개</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button id="duelMakeCodeBtn" type="button" class="btn btn-blue btn-sm" style="flex:1;">코드 복사</button>
+              <button id="duelUploadCloudBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">☁ 클라우드 공개</button>
+            </div>
+            <textarea id="duelOutCode" rows="2" readonly placeholder="왼쪽 [초대 스테이지]를 고른 뒤 코드 복사 또는 클라우드 공개를 누르세요" style="font-size:11px;font-family:'IBM Plex Mono',monospace;"></textarea>
+          </div>
+          <div class="duel-box">
+            <div class="duel-box-title">2. 공개 고스트 바로 도전 (클라우드)</div>
+            <div id="cloudDuelList" style="display:flex;flex-direction:column;gap:5px;max-height:112px;overflow-y:auto;"></div>
+          </div>
+          <div class="duel-box">
+            <div class="duel-box-title">3. 도전장 코드 붙여넣어 1:1 레이스</div>
+            <textarea id="duelInCode" rows="2" placeholder="친구에게 받은 GDG:... 코드를 붙여넣으세요" style="font-size:11px;font-family:'IBM Plex Mono',monospace;"></textarea>
+            <button id="duelAcceptCodeBtn" type="button" class="btn btn-orange btn-sm" style="width:100%;">⚔ 고스트와 바로 대결 시작</button>
+          </div>
+        </div>
+      </div>
+      <button id="closeDuelModalBtn" type="button" class="btn btn-dark" style="width:100%;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 아이콘 스킨 · 트레일 꾸미기 모달 -->
+  <div id="skinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="skinModalTitle">
+    <div class="card skin-modal-card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h2 id="skinModalTitle" style="margin:0;font-size:21px;font-weight:900;">✦ 아이콘 스킨 · 트레일</h2>
+        <button id="closeSkinModalTopBtn" type="button" class="btn btn-dark btn-sm" aria-label="스킨 창 닫기">✕</button>
+      </div>
+      <div class="skin-preview-wrap">
+        <canvas id="skinPreviewCanvas" width="220" height="78" style="border-radius:8px;"></canvas>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:5px;">큐브 메인 컬러</div>
+      <div id="skinColorRow" class="skin-swatch-row"></div>
+      <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:5px;">표정 / 디자인</div>
+      <div id="skinFaceGrid" class="skin-choice-grid"></div>
+      <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:5px;">트레일 이펙트</div>
+      <div id="skinTrailGrid" class="skin-choice-grid"></div>
+      <button id="closeSkinModalBtn" type="button" class="btn btn-primary" style="width:100%;">적용 / 닫기</button>
+    </div>
+  </div>
+
+  <!-- 노래 설정 모달 (기본 / 내장 트랙 고정 / 내 기기 파일) -->
+  <div id="musicModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="musicModalTitle">
+    <div class="card music-modal-card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h2 id="musicModalTitle" style="margin:0;font-size:21px;font-weight:900;">♪ 노래 설정</h2>
+        <button id="closeMusicModalTopBtn" type="button" class="btn btn-dark btn-sm" aria-label="노래 설정 닫기">✕</button>
+      </div>
+      <div class="music-active-bar">
+        <span style="color:#93c5fd;">현재 적용:</span>
+        <strong id="musicActiveSummary">맵 기본 음악</strong>
+      </div>
+      <div class="music-mode-tabs" role="tablist">
+        <button type="button" class="music-mode-btn active" data-music-mode="default">맵 기본 음악</button>
+        <button type="button" class="music-mode-btn" data-music-mode="track">내장 노래 고정</button>
+        <button type="button" class="music-mode-btn" data-music-mode="custom">내 기기 파일</button>
+      </div>
+      <div class="music-vol-row">
+        <span>노래 볼륨</span>
+        <input id="musicVolSlider" type="range" min="0" max="100" step="5" value="80" aria-label="노래 볼륨" />
+        <span id="musicVolLabel" class="music-vol-val">80%</span>
+      </div>
+      <div id="musicDefaultPane" style="padding:12px;margin-bottom:10px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.28);font-size:12px;color:#cbd5e1;font-weight:700;line-height:1.5;">
+        각 스테이지에 지정된 고유 음악으로 자동 재생됩니다. (공식 10스테이지 각각 다른 비트 수록 · 에디터에서는 선택한 트랙 재생)
+      </div>
+      <div id="musicTrackPane" class="hidden">
+        <div id="musicTrackList" class="music-track-list"></div>
+      </div>
+      <div id="musicCustomPane" class="hidden">
+        <div class="music-file-box">
+          <div id="musicFileName" class="music-file-name">선택된 파일 없음 (MP3, WAV, OGG, M4A 등 지원)</div>
+          <div class="music-file-actions">
+            <label for="musicFileInput" class="btn btn-primary btn-sm" style="cursor:pointer;">노래 파일 불러오기</label>
+            <input id="musicFileInput" type="file" accept="audio/*" class="hidden" />
+            <button id="musicCustomPreviewBtn" type="button" class="btn btn-blue btn-sm hidden">♪ 미리듣기</button>
+            <button id="musicFileClearBtn" type="button" class="btn btn-danger btn-sm hidden">제거</button>
+          </div>
+          <p class="music-file-note">불러온 노래 파일은 서버 전송 없이 현재 기기에서만 재생되며, 새로고침 전까지 현재 세션에 적용됩니다.</p>
+        </div>
+      </div>
+      <button id="closeMusicModalBtn" type="button" class="btn btn-primary" style="width:100%;">완료 / 닫기</button>
+    </div>
+  </div>
+
+  <!-- 실시간 대결 초대 수신 팝업 -->
+  <div id="invitePopup" class="invite-popup hidden" role="alertdialog" aria-live="assertive">
+    <div class="invite-popup-title">⚔ 실시간 대결 초대!</div>
+    <div id="invitePopupDesc" class="invite-popup-desc"></div>
+    <div class="invite-popup-actions">
+      <button id="inviteAcceptBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">수락하고 시작</button>
+      <button id="inviteDeclineBtn" type="button" class="btn btn-danger btn-sm" style="flex:1;">거절</button>
+    </div>
+  </div>
+
+  <!-- 보낸 초대 대기 바 -->
+  <div id="outgoingInviteBar" class="outgoing-invite-bar hidden">
+    <span id="outgoingInviteText">📨 초대 수락 대기 중...</span>
+    <button id="outgoingInviteCancelBtn" type="button" class="btn btn-danger btn-sm" style="padding:3px 8px;font-size:11px;">취소</button>
+  </div>
+
+  <!-- 실시간 대결 3-2-1 카운트다운 -->
+  <div id="matchCountdownOverlay" class="match-countdown hidden">
+    <div id="matchCountdownNum" class="match-countdown-num">3</div>
+    <div id="matchCountdownSub" class="match-countdown-sub">VS 상대</div>
+  </div>
+
+  <!-- 랭킹 · 일일 미션 · 업적/칭호 모달 -->
+  <div id="rankModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
+    <div class="rank-modal-card">
+      <div class="row-between" style="margin:0;">
+        <h2 id="rankModalTitle" style="margin:0;font-size:21px;font-weight:900;color:#fde047;">🏆 랭킹 · 일일 미션 · 업적</h2>
+        <button id="closeRankModalTopBtn" type="button" class="btn btn-dark btn-sm" aria-label="랭킹 창 닫기">✕</button>
+      </div>
+      <div id="rankSummaryBar" class="rank-summary-bar"></div>
+      <div class="rank-tabs" role="tablist">
+        <button type="button" class="rank-tab-btn active" data-ranktab="board">👑 실시간 랭킹</button>
+        <button type="button" class="rank-tab-btn" data-ranktab="quests">🎯 일일 미션</button>
+        <button type="button" class="rank-tab-btn" data-ranktab="ach">✦ 업적 · 칭호</button>
+      </div>
+      <div id="rankPaneBoard">
+        <div id="rankBoardList" class="rank-list"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button id="rankInviteLinkBtn" type="button" class="btn btn-blue btn-sm" style="flex:1;">🔗 친구 초대 링크 복사</button>
+          <button id="rankUploadGhostBtn" type="button" class="btn btn-orange btn-sm" style="flex:1;">☁ 내 기록 랭킹에 올리기</button>
+        </div>
+      </div>
+      <div id="rankPaneQuests" class="hidden">
+        <div id="rankQuestList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div id="rankPaneAch" class="hidden">
+        <div id="rankAchGrid" class="ach-grid"></div>
+      </div>
+      <button id="closeRankModalBtn" type="button" class="btn btn-dark" style="width:100%;">닫기</button>
     </div>
   </div>
 
@@ -1918,6 +3061,22 @@
                 if (!parsed.community.some(x => x.id === sd.id)) parsed.community.push(sd);
               });
               parsed.likesByUser = parsed.likesByUser || {};
+              const sVal = Number(parsed.sensitivity);
+              parsed.sensitivity = Number.isFinite(sVal) ? Math.max(0.5, Math.min(2.0, Math.round(sVal * 10) / 10)) : 1.0;
+              parsed.musicMode = parsed.musicMode === 'track' ? 'track' : 'default';
+              parsed.musicTrack = clampBeatIdx(parsed.musicTrack);
+              const mv = Number(parsed.musicVolume);
+              parsed.musicVolume = Number.isFinite(mv) ? Math.max(0, Math.min(1, Math.round(mv * 20) / 20)) : 0.8;
+              parsed.rivalMode = ['off', 'pb', 'bot_easy', 'bot_pro', 'bot_demon', 'friend'].includes(parsed.rivalMode) ? parsed.rivalMode : 'off';
+              parsed.ghosts = parsed.ghosts && typeof parsed.ghosts === 'object' ? parsed.ghosts : {};
+              parsed.deaths = parsed.deaths && typeof parsed.deaths === 'object' ? parsed.deaths : {};
+              parsed.skin = parsed.skin && typeof parsed.skin === 'object'
+                ? {
+                    color: parsed.skin.color || '#7dff00',
+                    face: parsed.skin.face || 'classic',
+                    trail: parsed.skin.trail || 'rainbow',
+                  }
+                : { color: '#7dff00', face: 'classic', trail: 'rainbow' };
               return parsed;
             }
           }
@@ -1925,6 +3084,14 @@
         return {
           currentUser: '',
           muted: false,
+          sensitivity: 1.0,
+          musicMode: 'default',
+          musicTrack: 0,
+          musicVolume: 0.8,
+          rivalMode: 'off',
+          ghosts: {},
+          deaths: {},
+          skin: { color: '#7dff00', face: 'classic', trail: 'rainbow' },
           users: {},
           community: seeds,
           likesByUser: {},
@@ -1933,14 +3100,103 @@
 
       let store = loadStore();
 
+      function getSensitivity() {
+        const v = Number(store && store.sensitivity);
+        if (!Number.isFinite(v)) return 1.0;
+        return Math.max(0.5, Math.min(2.0, Math.round(v * 10) / 10));
+      }
+
+      function getInputBuffer() {
+        return Math.max(0.08, Math.min(0.22, 0.08 + getSensitivity() * 0.05));
+      }
+
+      function syncSensitivityUI() {
+        const val = getSensitivity();
+        const label = `${val.toFixed(1)}x`;
+        const topSlider = document.getElementById('sensSliderTop');
+        const pauseSlider = document.getElementById('sensSliderPause');
+        const topVal = document.getElementById('sensValTop');
+        const pauseVal = document.getElementById('sensValPause');
+        if (topSlider) topSlider.value = val.toFixed(1);
+        if (pauseSlider) pauseSlider.value = val.toFixed(1);
+        if (topVal) topVal.textContent = label;
+        if (pauseVal) pauseVal.textContent = label;
+        document.querySelectorAll('.sens-preset-btn').forEach((btn) => {
+          const pv = Number(btn.dataset.sens);
+          btn.classList.toggle('active', Math.abs(pv - val) < 0.05);
+        });
+      }
+
+      function setSensitivity(rawVal) {
+        const clamped = Math.max(0.5, Math.min(2.0, Math.round((Number(rawVal) || 1.0) * 10) / 10));
+        store.sensitivity = clamped;
+        saveStore();
+        syncSensitivityUI();
+      }
+
       function saveStore() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
       }
 
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getDefaultMeta() {
+        return {
+          streak: 1,
+          lastDay: getTodayKey(),
+          totalClears: 0,
+          duelWins: 0,
+          botWins: 0,
+          demonBotWins: 0,
+          totalCloseCalls: 0,
+          bestCombo: 0,
+          totalCoins: 0,
+          mapsPublished: 0,
+          points: 0,
+          title: '',
+          achievements: {},
+          daily: { day: getTodayKey(), plays: 0, bestPct: 0, closeCombo: 0, cleared: false, claimed: {} },
+        };
+      }
+
+      function ensureUserMeta(u) {
+        if (!u.meta || typeof u.meta !== 'object') u.meta = getDefaultMeta();
+        const m = u.meta;
+        const today = getTodayKey();
+        if (m.lastDay !== today) {
+          const prev = new Date(`${m.lastDay || '2000-01-01'}T00:00:00`);
+          const nowD = new Date(`${today}T00:00:00`);
+          const diffDays = Math.round((nowD - prev) / 86400000);
+          m.streak = diffDays === 1 ? (Number(m.streak) || 1) + 1 : 1;
+          m.lastDay = today;
+        }
+        if (!m.daily || m.daily.day !== today) {
+          m.daily = { day: today, plays: 0, bestPct: 0, closeCombo: 0, cleared: false, claimed: {} };
+        }
+        if (!m.achievements || typeof m.achievements !== 'object') m.achievements = {};
+        if (!m.daily.claimed || typeof m.daily.claimed !== 'object') m.daily.claimed = {};
+        m.streak = Math.max(1, Number(m.streak) || 1);
+        m.totalClears = Number(m.totalClears) || 0;
+        m.duelWins = Number(m.duelWins) || 0;
+        m.botWins = Number(m.botWins) || 0;
+        m.demonBotWins = Number(m.demonBotWins) || 0;
+        m.totalCloseCalls = Number(m.totalCloseCalls) || 0;
+        m.bestCombo = Number(m.bestCombo) || 0;
+        m.totalCoins = Number(m.totalCoins) || 0;
+        m.mapsPublished = Number(m.mapsPublished) || 0;
+        m.points = Number(m.points) || 0;
+        m.title = typeof m.title === 'string' ? m.title : '';
+        return m;
+      }
+
       function getUserData(nick) {
         if (!store.users[nick]) {
-          store.users[nick] = { bestPct: 0, totalAttempts: 0, levelBest: {}, editorDraft: null };
+          store.users[nick] = { bestPct: 0, totalAttempts: 0, levelBest: {}, editorDraft: null, meta: getDefaultMeta() };
         }
+        ensureUserMeta(store.users[nick]);
         return store.users[nick];
       }
 
@@ -2005,18 +3261,19 @@
         },
         updateMusic(songTime, beatIdx, active, dt) {
           this.pulse = Math.max(0, this.pulse - dt * 4.5);
-          if (!active || store.muted || !this.ctx || this.ctx.state !== 'running') return;
+          const mVol = getMusicVolume();
+          if (!active || store.muted || mVol <= 0.001 || !this.ctx || this.ctx.state !== 'running') return;
           const tr = getTrack(beatIdx);
           const step = Math.floor(songTime * (tr.bpm / 60) * 4);
           if (step === this.lastStep || step < 0) return;
           this.lastStep = step;
           const idx = step % 16;
-          if (tr.kick[idx]) { this.tone('sine', tr.kickFreq || 145, 40, 0.13, 0.24); this.pulse = 1; }
-          if (tr.snare[idx]) this.noiseBurst(0.11, 0.12, tr.snareCutoff || 2600);
-          if (tr.hat[idx]) this.noiseBurst(0.035, tr.hatVol || 0.03, 7200);
-          if (tr.bass[idx]) this.tone(tr.bassWave || 'sawtooth', this.midiFreq(tr.bass[idx]), this.midiFreq(tr.bass[idx]), 0.11, tr.bassVol || 0.08);
-          if (tr.arp && tr.arp[idx] && step >= 8) this.tone(tr.arpWave || 'triangle', this.midiFreq(tr.arp[idx]), this.midiFreq(tr.arp[idx]), 0.07, tr.arpVol || 0.022);
-          if (tr.lead[idx] && step >= 16) this.tone(tr.leadWave || 'square', this.midiFreq(tr.lead[idx]), this.midiFreq(tr.lead[idx]), 0.14, tr.leadVol || 0.042);
+          if (tr.kick[idx]) { this.tone('sine', tr.kickFreq || 145, 40, 0.13, 0.24 * mVol); this.pulse = 1; }
+          if (tr.snare[idx]) this.noiseBurst(0.11, 0.12 * mVol, tr.snareCutoff || 2600);
+          if (tr.hat[idx]) this.noiseBurst(0.035, (tr.hatVol || 0.03) * mVol, 7200);
+          if (tr.bass[idx]) this.tone(tr.bassWave || 'sawtooth', this.midiFreq(tr.bass[idx]), this.midiFreq(tr.bass[idx]), 0.11, (tr.bassVol || 0.08) * mVol);
+          if (tr.arp && tr.arp[idx] && step >= 8) this.tone(tr.arpWave || 'triangle', this.midiFreq(tr.arp[idx]), this.midiFreq(tr.arp[idx]), 0.07, (tr.arpVol || 0.022) * mVol);
+          if (tr.lead[idx] && step >= 16) this.tone(tr.leadWave || 'square', this.midiFreq(tr.lead[idx]), this.midiFreq(tr.lead[idx]), 0.14, (tr.leadVol || 0.042) * mVol);
         },
         sfxJump() { this.tone('triangle', 190, 430, 0.08, 0.11); },
         sfxUfo() { this.tone('sine', 250, 620, 0.09, 0.13); },
@@ -2069,9 +3326,83 @@
       let editorPreviewing = false;
       let editorPreviewTime = 0;
 
+      // Custom music & global song override state
+      let customAudioUrl = null;
+      let customAudioName = '';
+      const customAudioEl = new Audio();
+      customAudioEl.loop = true;
+      customAudioEl.preload = 'auto';
+
+      let musicModalOpen = false;
+      let musicModalTab = store.musicMode || 'default';
+      let musicModalPreviewMode = null; // null | 'track' | 'custom'
+      let musicModalPreviewIdx = clampBeatIdx(store.musicTrack);
+      let musicModalPreviewTime = 0;
+
+      function getMusicVolume() {
+        const v = Number(store && store.musicVolume);
+        if (!Number.isFinite(v)) return 0.8;
+        return Math.max(0, Math.min(1, Math.round(v * 20) / 20));
+      }
+
+      function isCustomMusicActive() {
+        return store.musicMode === 'custom' && !!customAudioUrl;
+      }
+
+      function getEffectiveBeatIdx(levelBeatIdx) {
+        if (store.musicMode === 'track') return clampBeatIdx(store.musicTrack);
+        return clampBeatIdx(levelBeatIdx);
+      }
+
+      function shortFileName(name, maxLen) {
+        const limit = maxLen || 22;
+        if (!name) return '내 노래';
+        const clean = name.replace(/\.[^.]+$/, '');
+        return clean.length > limit ? clean.slice(0, limit - 1) + '…' : clean;
+      }
+
+      function getEffectiveMusicLabel(levelBeatIdx) {
+        if (isCustomMusicActive()) return `♪ 내 파일: ${shortFileName(customAudioName, 26)}`;
+        if (store.musicMode === 'track') return getTrackLabel(store.musicTrack) + ' (고정)';
+        return getTrackLabel(levelBeatIdx);
+      }
+
+      function syncCustomAudioPlayback(playing, seekTime) {
+        const vol = store.muted ? 0 : getMusicVolume();
+        customAudioEl.volume = Math.max(0, Math.min(1, vol));
+        if (!customAudioUrl) {
+          customAudioEl.pause();
+          return;
+        }
+        if (seekTime !== undefined && Number.isFinite(seekTime)) {
+          try {
+            const dur = customAudioEl.duration;
+            customAudioEl.currentTime = (Number.isFinite(dur) && dur > 0) ? (seekTime % dur) : Math.max(0, seekTime);
+          } catch (e) {}
+        }
+        if (playing && !store.muted && vol > 0.001) {
+          if (customAudioEl.paused) {
+            customAudioEl.play().catch(() => {});
+          }
+        } else if (!customAudioEl.paused) {
+          customAudioEl.pause();
+        }
+      }
+
+      function stopModalMusicPreview() {
+        musicModalPreviewMode = null;
+        musicModalPreviewTime = 0;
+        if (appState !== 'playing') {
+          syncCustomAudioPlayback(false);
+        }
+      }
+
       function stopEditorPreview() {
         editorPreviewing = false;
         editorPreviewTime = 0;
+        if (appState !== 'playing' && musicModalPreviewMode !== 'custom') {
+          syncCustomAudioPlayback(false);
+        }
         const btn = document.getElementById('edMusicPreviewBtn');
         if (btn) {
           btn.textContent = '♪ 미리듣기';
@@ -2085,6 +3416,136 @@
         const sel = document.getElementById('edBeatSelect');
         if (!sel) return;
         sel.innerHTML = BEAT_TRACKS.map((tr, i) => `<option value="${i}">${i + 1}. ${escapeHtml(tr.name)} (${tr.bpm} BPM)</option>`).join('');
+      }
+
+      function syncMusicButtonsUI() {
+        const override = isCustomMusicActive() || store.musicMode === 'track';
+        const gBtn = document.getElementById('globalMusicBtn');
+        const pBtn = document.getElementById('pauseMusicBtn');
+        const eBtn = document.getElementById('edCustomMusicBtn');
+        if (gBtn) {
+          gBtn.textContent = isCustomMusicActive() ? '♪ 내 노래' : (store.musicMode === 'track' ? `♪ 트랙 ${clampBeatIdx(store.musicTrack) + 1}` : '♪ 노래 설정');
+          gBtn.classList.toggle('music-btn-override', override);
+        }
+        if (pBtn) {
+          pBtn.textContent = isCustomMusicActive()
+            ? `♪ 노래 설정 (${shortFileName(customAudioName, 14)})`
+            : (store.musicMode === 'track' ? `♪ 노래 설정 (트랙 ${clampBeatIdx(store.musicTrack) + 1} 고정)` : '♪ 노래 설정');
+        }
+        if (eBtn) {
+          eBtn.textContent = isCustomMusicActive() ? '내 노래 ✓' : (store.musicMode === 'track' ? `고정 #${clampBeatIdx(store.musicTrack) + 1}` : '내 노래');
+          eBtn.classList.toggle('music-btn-override', override);
+        }
+      }
+
+      function renderMusicModal() {
+        const activeSum = document.getElementById('musicActiveSummary');
+        if (activeSum) {
+          if (isCustomMusicActive()) {
+            activeSum.textContent = `내 파일: ${shortFileName(customAudioName, 28)}`;
+          } else if (store.musicMode === 'track') {
+            activeSum.textContent = `${getTrackLabel(store.musicTrack)} (전체 고정)`;
+          } else {
+            activeSum.textContent = '맵 기본 음악 (스테이지별 고유 트랙)';
+          }
+        }
+
+        document.querySelectorAll('.music-mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.musicMode === musicModalTab);
+        });
+        document.getElementById('musicDefaultPane').classList.toggle('hidden', musicModalTab !== 'default');
+        document.getElementById('musicTrackPane').classList.toggle('hidden', musicModalTab !== 'track');
+        document.getElementById('musicCustomPane').classList.toggle('hidden', musicModalTab !== 'custom');
+
+        const volPct = Math.round(getMusicVolume() * 100);
+        const volSlider = document.getElementById('musicVolSlider');
+        const volLabel = document.getElementById('musicVolLabel');
+        if (volSlider) volSlider.value = String(volPct);
+        if (volLabel) volLabel.textContent = `${volPct}%`;
+
+        const listEl = document.getElementById('musicTrackList');
+        if (listEl) {
+          listEl.innerHTML = '';
+          BEAT_TRACKS.forEach((tr, idx) => {
+            const row = document.createElement('div');
+            const isSel = store.musicMode === 'track' && clampBeatIdx(store.musicTrack) === idx;
+            const isPrev = musicModalPreviewMode === 'track' && musicModalPreviewIdx === idx;
+            row.className = 'music-track-row' + (isSel ? ' selected' : '');
+            row.dataset.trackIdx = String(idx);
+            row.innerHTML = `
+              <div class="music-track-meta">
+                <div class="music-track-title">${idx + 1}. ${escapeHtml(tr.name)}${isSel ? ' ✓' : ''}</div>
+                <div class="music-track-sub">${tr.bpm} BPM · ${tr.leadWave || 'synth'}</div>
+              </div>
+              <button type="button" class="btn ${isPrev ? 'btn-orange' : 'btn-blue'} btn-sm" data-preview-idx="${idx}">${isPrev ? '■ 정지' : '♪ 미리듣기'}</button>
+            `;
+            row.onclick = (e) => {
+              const prevBtn = e.target.closest('[data-preview-idx]');
+              if (prevBtn) {
+                e.stopPropagation();
+                audio.unlock();
+                if (musicModalPreviewMode === 'track' && musicModalPreviewIdx === idx) {
+                  stopModalMusicPreview();
+                } else {
+                  syncCustomAudioPlayback(false);
+                  musicModalPreviewMode = 'track';
+                  musicModalPreviewIdx = idx;
+                  musicModalPreviewTime = 0;
+                  audio.reset();
+                }
+                renderMusicModal();
+                return;
+              }
+              store.musicMode = 'track';
+              store.musicTrack = idx;
+              saveStore();
+              if (musicModalPreviewMode === 'custom') stopModalMusicPreview();
+              audio.reset();
+              syncCustomAudioPlayback(false);
+              syncMusicButtonsUI();
+              renderMusicModal();
+              showToast(`노래 고정: ${getTrackLabel(idx)}`);
+            };
+            listEl.appendChild(row);
+          });
+        }
+
+        const fNameEl = document.getElementById('musicFileName');
+        const fPrevBtn = document.getElementById('musicCustomPreviewBtn');
+        const fClearBtn = document.getElementById('musicFileClearBtn');
+        if (customAudioUrl) {
+          if (fNameEl) fNameEl.textContent = `적용 파일: ${customAudioName}`;
+          if (fPrevBtn) {
+            fPrevBtn.classList.remove('hidden');
+            const isPrev = musicModalPreviewMode === 'custom';
+            fPrevBtn.textContent = isPrev ? '■ 정지' : '♪ 미리듣기';
+            fPrevBtn.classList.toggle('btn-orange', isPrev);
+            fPrevBtn.classList.toggle('btn-blue', !isPrev);
+          }
+          if (fClearBtn) fClearBtn.classList.remove('hidden');
+        } else {
+          if (fNameEl) fNameEl.textContent = '선택된 파일 없음 (MP3, WAV, OGG, M4A 등 지원)';
+          if (fPrevBtn) fPrevBtn.classList.add('hidden');
+          if (fClearBtn) fClearBtn.classList.add('hidden');
+        }
+
+        syncMusicButtonsUI();
+      }
+
+      function openMusicModal() {
+        audio.unlock();
+        stopEditorPreview();
+        musicModalOpen = true;
+        musicModalTab = isCustomMusicActive() ? 'custom' : (store.musicMode === 'track' ? 'track' : 'default');
+        document.getElementById('musicModal').classList.remove('hidden');
+        renderMusicModal();
+      }
+
+      function closeMusicModal() {
+        musicModalOpen = false;
+        stopModalMusicPreview();
+        document.getElementById('musicModal').classList.add('hidden');
+        syncMusicButtonsUI();
       }
 
       // Input state
@@ -2122,8 +3583,1006 @@
         return Math.max(0, Math.min(CEILING_Y - 1, o.y + Math.sin(t * 2.8 + o.x * 0.45) * 1.4));
       }
 
+      // ============================================================
+      // 5B. VIRAL FEATURES: GHOST DUEL, CLOSE-CALLS, SKINS, PNG CARD
+      // ============================================================
+      const SKIN_COLORS = [
+        { id: '#7dff00', label: '네온 라임', accent: '#04101d' },
+        { id: '#00f0ff', label: '사이안',   accent: '#04101d' },
+        { id: '#ff2a6d', label: '크림슨',   accent: '#ffffff' },
+        { id: '#c084fc', label: '바이올렛', accent: '#ffffff' },
+        { id: '#facc15', label: '골드',     accent: '#04101d' },
+        { id: '#f8fafc', label: '화이트',   accent: '#0f172a' },
+      ];
+      const SKIN_FACES = [
+        { id: 'classic', label: '클래식' },
+        { id: 'demon',   label: '데몬' },
+        { id: 'smile',   label: '스마일' },
+        { id: 'creeper', label: '크리퍼' },
+        { id: 'bolt',    label: '번개' },
+      ];
+      const SKIN_TRAILS = [
+        { id: 'rainbow', label: '레인보우' },
+        { id: 'fire',    label: '불꽃' },
+        { id: 'cyan',    label: '네온시안' },
+        { id: 'default', label: '기본' },
+      ];
+
+      let friendChallenge = null; // { levelId, nick, pct, time, pts }
+      let duelModalOpen = false;
+      let skinModalOpen = false;
+      let popTexts = []; // floating CLOSE! / NEW BEST! popups
+      let clickTimes = []; // rolling 1s window for CPS
+
+      function recordClickCps() {
+        const now = performance.now();
+        clickTimes.push(now);
+        while (clickTimes.length && now - clickTimes[0] > 1000) clickTimes.shift();
+      }
+      function getCurrentCps() {
+        const now = performance.now();
+        while (clickTimes.length && now - clickTimes[0] > 1000) clickTimes.shift();
+        return clickTimes.length;
+      }
+
+      function spawnPopText(x, y, text, color, scale) {
+        popTexts.push({ x, y, text, color: color || '#e879f9', life: 0, maxLife: 0.72, scale: scale || 1 });
+      }
+
+      function getTrailColor(actorIdx, baseColor, life, elapsed) {
+        const tStyle = (store.skin && store.skin.trail) || 'rainbow';
+        if (tStyle === 'rainbow') {
+          const hue = ((elapsed * 260) + actorIdx * 120 + (1 - life) * 140) % 360;
+          return `hsl(${Math.round(hue)}, 100%, 60%)`;
+        }
+        if (tStyle === 'fire') {
+          return life > 0.62 ? '#fef08a' : (life > 0.32 ? '#fb923c' : '#ef4444');
+        }
+        if (tStyle === 'cyan') return '#00f0ff';
+        return baseColor;
+      }
+
+      const BOT_CACHE = new WeakMap();
+      const SOLID_TYPES_BOT = new Set(['block', 'half_block', 'bounce_block', 'break_block', 'd_block', 'h_block']);
+      const HAZARD_TYPES_BOT = new Set(['spike', 'mini_spike', 'spike_down', 'mini_spike_down', 'spike_left', 'spike_right', 'thorn_pit', 'spike_pillar', 'saw', 'big_saw', 'moving_saw', 'gear', 'laser']);
+      const PORTAL_SPEED_MAP = {
+        portal_speed_05: 0.5,
+        portal_speed_07: 0.7,
+        portal_speed_10: 1.0,
+        portal_speed_13: 1.3,
+        portal_speed_16: 1.6,
+        portal_speed_20: 2.0,
+        portal_speed_25: 2.5,
+      };
+      const PORTAL_MODE_MAP = {
+        portal_cube: 'cube',
+        portal_ship: 'ship',
+        portal_ball: 'ball',
+        portal_ufo: 'ufo',
+        portal_wave: 'wave',
+        portal_robot: 'robot',
+        portal_spider: 'spider',
+        portal_swing: 'swing',
+      };
+
+      // Physics-aware bot trajectory builder (replaces fake sine-wave hopping)
+      function buildBotPath(level, cfg) {
+        if (!level) return [];
+        const objs = Array.isArray(level.objects) ? level.objects : [];
+        const key = `${cfg.id}:${objs.length}:${level.length}`;
+        let cachedMap = BOT_CACHE.get(level);
+        if (!cachedMap) { cachedMap = new Map(); BOT_CACHE.set(level, cachedMap); }
+        if (cachedMap.has(key)) return cachedMap.get(key);
+
+        const sorted = objs.slice().sort((a, b) => (a.x || 0) - (b.x || 0));
+        const maxDist = Math.max(8, level.length * (cfg.maxPct / 100));
+        const dt = 1 / 60;
+        const sampleEvery = 0.05;
+        let x = 0, y = 0, vy = 0, gravDir = 1, mode = 'cube', speedMult = 1.0, onGround = true;
+        let prevY = 0;
+        let usedPortalIds = new Set();
+        let nextSampleT = 0;
+        let t = 0;
+        const pts = [];
+        const maxSimTime = Math.max(30, (level.length / 4.2) + 20);
+        const sz = 0.92;
+
+        function getSupportY(px, py) {
+          let bestFloor = 0;
+          let bestCeil = CEILING_Y - sz;
+          for (let i = 0; i < sorted.length; i++) {
+            const o = sorted[i];
+            if (o.x > px + sz + 0.1) break;
+            const bw = o.w || 1;
+            if (o.x + bw < px - 0.1) continue;
+            if (o.type === 'slope_up' || o.type === 'slope_down') {
+              const u = Math.max(0, Math.min(1, px + sz * 0.5 - o.x));
+              const sy = o.type === 'slope_up' ? o.y + u : o.y + (1 - u);
+              if (sy <= py + 0.55) bestFloor = Math.max(bestFloor, sy);
+            } else if (SOLID_TYPES_BOT.has(o.type)) {
+              const bh = o.h || (o.type === 'half_block' ? 0.5 : 1);
+              const top = o.y + bh;
+              if (top <= py + 0.52) bestFloor = Math.max(bestFloor, top);
+              if (o.y >= py + sz - 0.52) bestCeil = Math.min(bestCeil, o.y - sz);
+            }
+          }
+          return { floor: bestFloor, ceil: bestCeil };
+        }
+
+        function scanAheadHazard(px, py, lookMin, lookMax, curGrav) {
+          let dangerAhead = false;
+          let needHopHeight = 0;
+          let wallTop = -1;
+          for (let i = 0; i < sorted.length; i++) {
+            const o = sorted[i];
+            if (o.x > px + lookMax) break;
+            const bw = o.w || 1;
+            if (o.x + bw < px + lookMin) continue;
+            if (HAZARD_TYPES_BOT.has(o.type)) {
+              const hy = o.type === 'moving_saw' ? Math.max(0, Math.min(CEILING_Y - 1, o.y)) : o.y;
+              const hh = o.h || (o.type === 'big_saw' ? 2.1 : (o.type === 'spike_pillar' ? 1.8 : 0.85));
+              if (curGrav === 1) {
+                if (hy < py + sz + 0.45 && hy + hh > py - 0.35) { dangerAhead = true; needHopHeight = Math.max(needHopHeight, hy + hh - py); }
+              } else {
+                if (hy < py + sz + 0.35 && hy + hh > py - 0.45) { dangerAhead = true; }
+              }
+            } else if (SOLID_TYPES_BOT.has(o.type)) {
+              const bh = o.h || (o.type === 'half_block' ? 0.5 : 1);
+              const top = o.y + bh;
+              if (curGrav === 1 && o.y < py + sz - 0.15 && top > py + 0.35) {
+                dangerAhead = true;
+                wallTop = Math.max(wallTop, top);
+              } else if (curGrav === -1 && top > py + 0.15 && o.y < py + sz - 0.35) {
+                dangerAhead = true;
+              }
+            }
+          }
+          return { dangerAhead, needHopHeight, wallTop };
+        }
+
+        function findSafeCorridorY(px, lookDist) {
+          const buckets = 9;
+          const scores = new Array(buckets).fill(0);
+          for (let b = 0; b < buckets; b++) {
+            const cy = b + 0.5;
+            scores[b] = -Math.abs(cy - CEILING_Y * 0.5) * 0.25;
+            if (b === 0 || b === buckets - 1) scores[b] -= 1.2;
+          }
+          for (let i = 0; i < sorted.length; i++) {
+            const o = sorted[i];
+            if (o.x > px + lookDist) break;
+            const bw = o.w || 1;
+            if (o.x + bw < px - 0.2) continue;
+            const isHaz = HAZARD_TYPES_BOT.has(o.type);
+            const isSol = SOLID_TYPES_BOT.has(o.type);
+            if (!isHaz && !isSol) continue;
+            const bh = o.h || (o.type === 'half_block' ? 0.5 : (o.type === 'big_saw' ? 2.2 : 1));
+            const distW = Math.max(0.2, 1 - Math.max(0, o.x - px) / lookDist);
+            for (let b = 0; b < buckets; b++) {
+              const by = b + 0.5;
+              if (by >= o.y - 0.7 && by <= o.y + bh + 0.7) {
+                scores[b] -= (isHaz ? 14 : 9) * distW;
+              }
+            }
+          }
+          let bestB = 4;
+          for (let b = 1; b < buckets; b++) {
+            if (scores[b] > scores[bestB]) bestB = b;
+          }
+          return Math.max(0.8, Math.min(CEILING_Y - sz - 0.8, bestB));
+        }
+
+        while (x < maxDist && t < maxSimTime) {
+          if (t >= nextSampleT) {
+            pts.push([
+              Math.round(x * 100) / 100,
+              Math.round(y * 100) / 100,
+              Math.max(0, MODE_LIST.indexOf(mode)),
+              gravDir,
+            ]);
+            nextSampleT += sampleEvery;
+          }
+
+          // Check portals & pads near actor
+          for (let i = 0; i < sorted.length; i++) {
+            const o = sorted[i];
+            if (o.x > x + sz + 0.25) break;
+            if (o.x + (o.w || 1) < x - 0.25) continue;
+            const id = o.id != null ? o.id : `${o.type}:${o.x}:${o.y}`;
+            if (usedPortalIds.has(id)) continue;
+            if (PORTAL_SPEED_MAP[o.type] != null && Math.abs(o.x - x) < 0.8) {
+              speedMult = PORTAL_SPEED_MAP[o.type];
+              usedPortalIds.add(id);
+            } else if (PORTAL_MODE_MAP[o.type] && Math.abs(o.x - x) < 0.85 && y + sz > o.y - 1.2 && y < o.y + 4.5) {
+              mode = PORTAL_MODE_MAP[o.type];
+              if (mode === 'wave') vy = 0;
+              usedPortalIds.add(id);
+            } else if (o.type === 'portal_grav_up' && Math.abs(o.x - x) < 0.85) {
+              gravDir = -1; vy *= 0.25; usedPortalIds.add(id);
+            } else if (o.type === 'portal_grav_down' && Math.abs(o.x - x) < 0.85) {
+              gravDir = 1; vy *= 0.25; usedPortalIds.add(id);
+            } else if (o.type && o.type.startsWith('pad_') && Math.abs(o.x - x) < 0.7 && Math.abs(o.y - y) < 1.1) {
+              if (o.type === 'pad_grav') gravDir = gravDir === 1 ? -1 : 1;
+              else vy = (o.type === 'pad_pink' ? 14.8 : (o.type === 'pad_red' ? 24.5 : 20.5)) * gravDir;
+              onGround = false;
+              usedPortalIds.add(id);
+            } else if (o.type === 'bounce_block' && Math.abs(o.x - x) < 0.85 && Math.abs(y - (o.y + (o.h || 1))) < 0.45) {
+              vy = 23.5 * gravDir;
+              onGround = false;
+            } else if (o.type && o.type.startsWith('orb_') && Math.hypot((o.x + 0.5) - (x + sz * 0.5), (o.y + 0.5) - (y + sz * 0.5)) < 1.15) {
+              if (o.type === 'orb_yellow') { vy = 19.6 * gravDir; onGround = false; }
+              else if (o.type === 'orb_pink') { vy = 14.6 * gravDir; onGround = false; }
+              else if (o.type === 'orb_red') { vy = 24.4 * gravDir; onGround = false; }
+              else if (o.type === 'orb_blue') { gravDir = gravDir === 1 ? -1 : 1; vy = 2.5 * gravDir; onGround = false; }
+              else if (o.type === 'orb_green') { gravDir = gravDir === 1 ? -1 : 1; vy = 18.8 * gravDir; onGround = false; }
+              else if (o.type === 'orb_black') { vy = -25 * gravDir; onGround = false; }
+              else if (o.type === 'orb_purple') {
+                gravDir = gravDir === 1 ? -1 : 1;
+                const supOrb = getSupportY(x, y);
+                y = gravDir === -1 ? supOrb.ceil : supOrb.floor;
+                vy = 0; onGround = true;
+              } else if (o.type === 'orb_dash_green') {
+                vy = 0; onGround = false; x += 0.9;
+              } else if (o.type === 'orb_dash_pink') {
+                gravDir = gravDir === 1 ? -1 : 1; vy = 0; onGround = false; x += 0.9;
+              }
+              usedPortalIds.add(id);
+            }
+          }
+
+          const stepSpeed = 10.35 * speedMult * cfg.speedRatio;
+          prevY = y;
+          x += stepSpeed * dt;
+
+          const lookBase = Math.max(1.2, stepSpeed * 0.21);
+          if (mode === 'cube' || mode === 'robot') {
+            if (onGround) {
+              const scan = scanAheadHazard(x, y, 0.2, lookBase, gravDir);
+              if (scan.dangerAhead) {
+                vy = (mode === 'robot' ? 19.2 : 19.6) * gravDir;
+                onGround = false;
+              }
+            }
+            vy -= 92 * gravDir * dt;
+            vy = Math.max(-28, Math.min(28, vy));
+          } else if (mode === 'ball' || mode === 'spider') {
+            if (onGround) {
+              const scan = scanAheadHazard(x, y, 0.15, lookBase, gravDir);
+              if (scan.dangerAhead) {
+                gravDir = gravDir === 1 ? -1 : 1;
+                onGround = false;
+                if (mode === 'spider') {
+                  const sup = getSupportY(x, y);
+                  y = gravDir === -1 ? sup.ceil : sup.floor;
+                  vy = 0;
+                  onGround = true;
+                } else {
+                  vy = 4.5 * gravDir;
+                }
+              }
+            }
+            vy -= 68 * gravDir * dt;
+            vy = Math.max(-24, Math.min(24, vy));
+          } else {
+            // Ship / UFO / Wave / Swing: smoothly steer toward open safe corridor
+            const targetY = findSafeCorridorY(x, Math.max(3.6, lookBase * 2.2));
+            const dy = targetY - y;
+            if (mode === 'wave') {
+              const desiredVy = Math.abs(dy) < 0.18 ? 0 : Math.sign(dy) * stepSpeed * 0.85;
+              vy = desiredVy;
+            } else {
+              const k = mode === 'ufo' ? 7.5 : 8.5;
+              const desiredVy = Math.max(-10.5, Math.min(10.5, dy * k));
+              vy += (desiredVy - vy) * Math.min(1, dt * 8.5);
+            }
+          }
+
+          y += vy * dt;
+          onGround = false;
+          const sup = getSupportY(x, prevY);
+          if (y <= sup.floor) {
+            y = sup.floor;
+            if (vy < 0) vy = 0;
+            if (gravDir === 1 || mode === 'ship' || mode === 'ufo' || mode === 'swing') onGround = true;
+          }
+          if (y >= sup.ceil) {
+            y = sup.ceil;
+            if (vy > 0) vy = 0;
+            if (gravDir === -1 || mode === 'ship' || mode === 'ufo' || mode === 'swing') onGround = true;
+          }
+          if (y < 0) y = 0;
+          if (y > CEILING_Y - sz) y = CEILING_Y - sz;
+
+          t += dt;
+        }
+        pts.push([Math.round(Math.min(maxDist, x) * 100) / 100, Math.round(y * 100) / 100, Math.max(0, MODE_LIST.indexOf(mode)), gravDir]);
+        cachedMap.set(key, pts);
+        return pts;
+      }
+
+      function getRivalGhostForLevel(lvl) {
+        if (!lvl) return null;
+        if (activeMatch && activeMatch.levelId === lvl.id) {
+          const opUid = activeMatch.hostUid === (cloudAuthUser && cloudAuthUser.uid) ? activeMatch.guestUid : activeMatch.hostUid;
+          const opNick = activeMatch.hostUid === (cloudAuthUser && cloudAuthUser.uid) ? activeMatch.guestNick : activeMatch.hostNick;
+          return { nick: `상대:${opNick}`, color: '#fb923c', isLiveOpponent: true, opUid, pct: 0 };
+        }
+        const rm = store.rivalMode || 'off';
+        if (rm === 'off') return null;
+        if (rm === 'friend' && friendChallenge && friendChallenge.levelId === lvl.id && Array.isArray(friendChallenge.pts) && friendChallenge.pts.length) {
+          return { nick: `친구:${friendChallenge.nick}`, color: '#fb923c', pct: friendChallenge.pct || 0, time: friendChallenge.time || 20, pts: friendChallenge.pts, isFriend: true };
+        }
+        if (rm === 'pb') {
+          const g = store.ghosts && store.ghosts[lvl.id];
+          if (g && Array.isArray(g.pts) && g.pts.length) {
+            return { nick: `내 기록(${g.pct}%)`, color: '#38bdf8', pct: g.pct, time: g.time || 20, pts: g.pts, isFriend: false };
+          }
+          return null;
+        }
+        if (rm.startsWith('bot_')) {
+          const cfg = rm === 'bot_easy'
+            ? { id: 'easy', nick: '초보 봇', color: '#4ade80', speedRatio: 0.88, maxPct: 70 }
+            : (rm === 'bot_pro'
+              ? { id: 'pro', nick: '고수 봇', color: '#fb923c', speedRatio: 0.98, maxPct: 92 }
+              : { id: 'demon', nick: '데몬 봇', color: '#f43f5e', speedRatio: 1.0, maxPct: 100 });
+          const pts = buildBotPath(lvl, cfg);
+          return { nick: cfg.nick, color: cfg.color, pct: cfg.maxPct, pts, tStep: 0.05, isBot: true };
+        }
+        return null;
+      }
+
+      function sampleRivalPose(rival, elapsed, level) {
+        if (!rival) return null;
+        if (rival.isLiveOpponent) {
+          const op = liveOpponentState;
+          if (!op) return { x: 0, y: 0, mode: 'cube', gravDir: 1, color: rival.color, finished: false, pct: 0, live: true };
+          return {
+            x: op.renderX != null ? op.renderX : op.x,
+            y: op.renderY != null ? op.renderY : op.y,
+            mode: MODE_LIST[op.mode] || 'cube',
+            gravDir: op.gravDir === -1 ? -1 : 1,
+            color: op.color || rival.color,
+            pct: Math.round(op.pct || 0),
+            dead: !!op.dead,
+            finished: !!op.finished,
+            live: true,
+          };
+        }
+        const pts = rival.pts;
+        if (!pts || !pts.length) return null;
+        const tStep = rival.tStep || 0.15;
+        const fIdx = Math.max(0, elapsed / tStep);
+        const i0 = Math.min(pts.length - 1, Math.floor(fIdx));
+        const i1 = Math.min(pts.length - 1, i0 + 1);
+        const a = Math.max(0, Math.min(1, fIdx - i0));
+        const p0 = pts[i0], p1 = pts[i1];
+        return {
+          x: p0[0] + (p1[0] - p0[0]) * a,
+          y: p0[1] + (p1[1] - p0[1]) * a,
+          mode: MODE_LIST[p0[2]] || 'cube',
+          gravDir: p0[3] === -1 ? -1 : 1,
+          color: rival.color,
+          finished: elapsed >= (pts.length - 1) * tStep,
+        };
+      }
+
+      function saveBestGhost(levelId, pct, time, pts) {
+        if (!levelId || !Array.isArray(pts) || pts.length < 3) return;
+        if (!store.ghosts) store.ghosts = {};
+        const prev = store.ghosts[levelId];
+        const better = !prev || pct > prev.pct || (pct >= 100 && prev.pct >= 100 && time < prev.time);
+        if (!better) return;
+        // Keep payload super compact for share codes
+        const trimmed = pts.slice(0, 360).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, p[2] | 0, p[3] === -1 ? -1 : 1]);
+        store.ghosts[levelId] = {
+          nick: store.currentUser || '플레이어',
+          pct: Math.round(pct),
+          time: Math.round(time * 10) / 10,
+          pts: trimmed,
+        };
+      }
+
+      function recordDeathSpot(levelId, x, y) {
+        if (!levelId) return;
+        if (!store.deaths) store.deaths = {};
+        const arr = Array.isArray(store.deaths[levelId]) ? store.deaths[levelId] : [];
+        arr.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+        if (arr.length > 8) arr.splice(0, arr.length - 8);
+        store.deaths[levelId] = arr;
+      }
+
+      function encodeDuelCode(levelId) {
+        const g = store.ghosts && store.ghosts[levelId];
+        if (!g || !Array.isArray(g.pts) || g.pts.length < 2) {
+          throw new Error('NO_GHOST');
+        }
+        const payload = {
+          l: levelId,
+          n: String(g.nick || store.currentUser || '플레이어').slice(0, 14),
+          p: g.pct || 0,
+          t: g.time || 0,
+          g: g.pts.slice(0, 260),
+        };
+        return 'GDG:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      }
+
+      function decodeDuelCode(raw) {
+        const clean = String(raw || '').trim();
+        if (!clean.startsWith('GDG:')) throw new Error('BAD_PREFIX');
+        const d = JSON.parse(decodeURIComponent(escape(atob(clean.slice(4)))));
+        if (!d || !d.l || !Array.isArray(d.g) || d.g.length < 2) throw new Error('BAD_DATA');
+        return {
+          levelId: String(d.l),
+          nick: String(d.n || '친구').slice(0, 14),
+          pct: Math.max(0, Math.min(100, Number(d.p) || 0)),
+          time: Math.max(0, Number(d.t) || 0),
+          pts: d.g.slice(0, 320),
+        };
+      }
+
+      // Real-time Firebase cloud bridge state (populated by parent src/App.tsx)
+      let cloudAuthUser = null;
+      let cloudLevels = [];
+      let cloudDuels = [];
+      let cloudOnlinePlayers = [];
+      let cloudIncomingInvites = [];
+      let cloudOutgoingInvites = [];
+      let activeMatch = null;
+      let liveOpponentState = null;
+      let lastPresenceSentKey = '';
+      let lastMatchFinishReported = '';
+      const inIframeBridge = window.parent && window.parent !== window;
+
+      function sendCloudMsg(payload) {
+        if (!inIframeBridge) return false;
+        window.parent.postMessage(payload, window.location.origin);
+        return true;
+      }
+
+      function pushPresenceStatus() {
+        const myNick = (store.currentUser || (cloudAuthUser && cloudAuthUser.displayName) || '플레이어').slice(0, 20);
+        const st = activeMatch && appState === 'playing' ? 'duel' : (appState === 'playing' ? 'playing' : 'lobby');
+        const lTitle = (st !== 'lobby' && activeLevel) ? String(activeLevel.title || '').slice(0, 32) : '';
+        const col = (store.skin && store.skin.color) || '#7dff00';
+        const k = `${myNick}|${st}|${lTitle}|${col}`;
+        if (k === lastPresenceSentKey) return;
+        lastPresenceSentKey = k;
+        sendCloudMsg({ type: 'GD_CLOUD_PRESENCE_STATUS', nick: myNick, status: st, levelTitle: lTitle, color: col });
+      }
+
+      function updateOnlineBadge() {
+        const btn = document.getElementById('globalDuelBtn');
+        if (btn) {
+          btn.textContent = cloudOnlinePlayers.length > 0 ? `⚔ 접속 ${cloudOnlinePlayers.length}` : '⚔ 대결';
+        }
+        const cntEl = document.getElementById('onlineCountLabel');
+        if (cntEl) cntEl.textContent = String(cloudOnlinePlayers.length);
+      }
+
+      function renderInviteOverlays() {
+        const pop = document.getElementById('invitePopup');
+        if (pop) {
+          if (cloudIncomingInvites.length > 0 && !activeMatch) {
+            const inv = cloudIncomingInvites[0];
+            document.getElementById('invitePopupDesc').textContent = `${inv.fromNick}님이 [${inv.levelTitle}] 실시간 1:1 대결에 초대했습니다!`;
+            pop.classList.remove('hidden');
+            pop.dataset.inviteId = inv.id;
+          } else {
+            pop.classList.add('hidden');
+            pop.dataset.inviteId = '';
+          }
+        }
+        const outBar = document.getElementById('outgoingInviteBar');
+        if (outBar) {
+          if (cloudOutgoingInvites.length > 0 && !activeMatch) {
+            const inv = cloudOutgoingInvites[0];
+            document.getElementById('outgoingInviteText').textContent = `📨 ${inv.toNick}님 [${inv.levelTitle}] 수락 대기 중...`;
+            outBar.classList.remove('hidden');
+            outBar.dataset.inviteId = inv.id;
+          } else {
+            outBar.classList.add('hidden');
+            outBar.dataset.inviteId = '';
+          }
+        }
+      }
+
+      function leaveActiveMatch() {
+        if (!activeMatch) return;
+        activeMatch = null;
+        liveOpponentState = null;
+        const cdEl = document.getElementById('matchCountdownOverlay');
+        if (cdEl) cdEl.classList.add('hidden');
+        sendCloudMsg({ type: 'GD_CLOUD_MATCH_LEAVE' });
+        pushPresenceStatus();
+      }
+
+      function startLiveMatchRun(match) {
+        if (!match) return;
+        const lvl = findLevelById(match.levelId);
+        if (!lvl) {
+          showToast(`초대된 맵(${match.levelTitle})을 찾지 못해 기본 맵으로 시작합니다.`);
+        }
+        const targetLvl = lvl || OFFICIAL_LEVELS[0];
+        activeMatch = match;
+        liveOpponentState = null;
+        lastMatchFinishReported = '';
+        closeDuelModal();
+        if (typeof closeMusicModal === 'function') closeMusicModal();
+        closeSkinModal();
+        renderInviteOverlays();
+        startPlay(targetLvl, false);
+        pushPresenceStatus();
+      }
+
+      function isSeedMapId(id) {
+        return typeof id === 'string' && id.startsWith('comm-seed-');
+      }
+
+      function getLocalOnlyUserMaps() {
+        const cloudIds = new Set(cloudLevels.map(x => x.id));
+        return (store.community || []).filter(m => !m.isCloud && !isSeedMapId(m.id) && !cloudIds.has(m.id));
+      }
+
+      function getAllCommunityLevels() {
+        const cloudIds = new Set(cloudLevels.map(x => x.id));
+        const locals = (store.community || []).filter(m => !cloudIds.has(m.id));
+        return [...cloudLevels, ...locals];
+      }
+
+      function updateCloudAuthUI() {
+        const stEl = document.getElementById('cloudStatusText');
+        const btn = document.getElementById('cloudAuthBtn');
+        if (stEl) {
+          if (cloudAuthUser) {
+            stEl.textContent = `🟢 클라우드 연결됨 (${cloudAuthUser.displayName}) · 친구와 실시간 공유`;
+          } else {
+            stEl.textContent = '🌐 친구 맵 실시간 표시 중 · 게시/접속 목록은 Google 로그인';
+          }
+        }
+        if (btn) {
+          btn.textContent = cloudAuthUser ? 'Google 로그아웃' : 'Google 로그인';
+          btn.classList.toggle('btn-dark', !!cloudAuthUser);
+          btn.classList.toggle('btn-primary', !cloudAuthUser);
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'GD_CLOUD_AUTH') {
+          cloudAuthUser = msg.user || null;
+          lastPresenceSentKey = '';
+          updateCloudAuthUI();
+          if (cloudAuthUser) pushPresenceStatus();
+          if (appState === 'menu') renderCommunityList();
+          if (duelModalOpen) renderDuelModal();
+          if (rankModalOpen) renderRankModal();
+        } else if (msg.type === 'GD_CLOUD_LEVELS') {
+          cloudLevels = Array.isArray(msg.levels) ? msg.levels : [];
+          if (appState === 'menu') renderCommunityList();
+          if (duelModalOpen) renderDuelModal();
+          if (rankModalOpen) renderRankModal();
+        } else if (msg.type === 'GD_CLOUD_DUELS') {
+          cloudDuels = Array.isArray(msg.duels) ? msg.duels : [];
+          if (duelModalOpen) renderDuelModal();
+          if (rankModalOpen) renderRankModal();
+        } else if (msg.type === 'GD_CLOUD_ONLINE_LIST') {
+          cloudOnlinePlayers = Array.isArray(msg.players) ? msg.players : [];
+          updateOnlineBadge();
+          if (duelModalOpen) renderDuelModal();
+        } else if (msg.type === 'GD_CLOUD_INCOMING_INVITES') {
+          const prevCount = cloudIncomingInvites.length;
+          cloudIncomingInvites = Array.isArray(msg.invites) ? msg.invites : [];
+          if (cloudIncomingInvites.length > prevCount && !activeMatch) {
+            try { audio.sfxCheckpoint(); } catch (e) {}
+          }
+          renderInviteOverlays();
+        } else if (msg.type === 'GD_CLOUD_OUTGOING_INVITES') {
+          cloudOutgoingInvites = Array.isArray(msg.invites) ? msg.invites : [];
+          renderInviteOverlays();
+        } else if (msg.type === 'GD_CLOUD_MATCH_START' && msg.match) {
+          startLiveMatchRun(msg.match);
+        } else if (msg.type === 'GD_CLOUD_MATCH_META' && msg.match) {
+          if (activeMatch && activeMatch.id === msg.match.id) {
+            activeMatch = msg.match;
+          }
+        } else if (msg.type === 'GD_CLOUD_MATCH_PLAYERS' && msg.players) {
+          if (activeMatch && activeMatch.id === msg.matchId && cloudAuthUser) {
+            const opUid = activeMatch.hostUid === cloudAuthUser.uid ? activeMatch.guestUid : activeMatch.hostUid;
+            const opData = msg.players[opUid];
+            if (opData) {
+              const prevX = liveOpponentState ? (liveOpponentState.renderX ?? liveOpponentState.x) : opData.x;
+              const prevY = liveOpponentState ? (liveOpponentState.renderY ?? liveOpponentState.y) : opData.y;
+              liveOpponentState = Object.assign({}, opData, { renderX: prevX, renderY: prevY });
+            }
+          }
+        } else if (msg.type === 'GD_CLOUD_MATCH_END' && msg.match) {
+          if (activeMatch && activeMatch.id === msg.match.id) {
+            const myUid = cloudAuthUser && cloudAuthUser.uid;
+            const won = msg.match.winnerUid && msg.match.winnerUid === myUid;
+            const opNick = activeMatch.hostUid === myUid ? activeMatch.guestNick : activeMatch.hostNick;
+            if (appState === 'playing' && !won && msg.match.winnerUid) {
+              showToast(`⚔ ${opNick}님이 먼저 완주했습니다!`);
+            }
+            const vicBadge = document.getElementById('vicDuelResult');
+            if (vicBadge && msg.match.winnerUid) {
+              vicBadge.classList.remove('hidden');
+              vicBadge.classList.toggle('lose', !won);
+              vicBadge.textContent = won ? `🏆 ${opNick}님 상대 실시간 승리!` : `⚔ ${opNick}님이 먼저 완주`;
+            }
+          }
+        } else if (msg.type === 'GD_CLOUD_PUBLISH_OK') {
+          if (msg.localId) {
+            store.community = (store.community || []).filter(m => m.id !== msg.localId);
+            saveStore();
+          }
+          if (appState === 'menu') renderCommunityList();
+        } else if (msg.type === 'GD_CLOUD_LEGACY_DONE') {
+          const doneSet = new Set(Array.isArray(msg.uploadedIds) ? msg.uploadedIds : []);
+          if (doneSet.size > 0) {
+            store.community = (store.community || []).filter(m => !doneSet.has(m.id));
+            saveStore();
+          }
+          if (appState === 'menu') renderCommunityList();
+        } else if (msg.type === 'GD_CLOUD_TOAST' && msg.text) {
+          showToast(String(msg.text));
+        }
+      });
+
+      function findLevelById(id) {
+        return OFFICIAL_LEVELS.find(x => x.id === id) || getAllCommunityLevels().find(x => x.id === id) || null;
+      }
+
+      function drawCubeFace(sz, faceId, accent) {
+        ctx.fillStyle = accent;
+        if (faceId === 'demon') {
+          ctx.fillRect(-sz * 0.30, -sz * 0.22, sz * 0.22, sz * 0.14);
+          ctx.fillRect(sz * 0.08, -sz * 0.22, sz * 0.22, sz * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(-sz * 0.32, -sz * 0.30); ctx.lineTo(-sz * 0.06, -sz * 0.18);
+          ctx.moveTo(sz * 0.32, -sz * 0.30); ctx.lineTo(sz * 0.06, -sz * 0.18);
+          ctx.strokeStyle = accent; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.fillRect(-sz * 0.24, sz * 0.10, sz * 0.48, sz * 0.14);
+        } else if (faceId === 'smile') {
+          ctx.beginPath(); ctx.arc(-sz * 0.18, -sz * 0.14, sz * 0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(sz * 0.18, -sz * 0.14, sz * 0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = accent; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, sz * 0.02, sz * 0.24, 0.2, Math.PI - 0.2); ctx.stroke();
+        } else if (faceId === 'creeper') {
+          ctx.fillRect(-sz * 0.28, -sz * 0.26, sz * 0.18, sz * 0.18);
+          ctx.fillRect(sz * 0.10, -sz * 0.26, sz * 0.18, sz * 0.18);
+          ctx.fillRect(-sz * 0.10, -sz * 0.08, sz * 0.20, sz * 0.18);
+          ctx.fillRect(-sz * 0.22, sz * 0.06, sz * 0.14, sz * 0.26);
+          ctx.fillRect(sz * 0.08, sz * 0.06, sz * 0.14, sz * 0.26);
+        } else if (faceId === 'bolt') {
+          ctx.beginPath();
+          ctx.moveTo(sz * 0.06, -sz * 0.34);
+          ctx.lineTo(-sz * 0.18, sz * 0.04);
+          ctx.lineTo(sz * 0.02, sz * 0.04);
+          ctx.lineTo(-sz * 0.08, sz * 0.34);
+          ctx.lineTo(sz * 0.20, -sz * 0.06);
+          ctx.lineTo(0, -sz * 0.06);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(-sz * 0.28, -sz * 0.24, sz * 0.2, sz * 0.2);
+          ctx.fillRect(sz * 0.08, -sz * 0.24, sz * 0.2, sz * 0.2);
+          ctx.fillRect(-sz * 0.28, sz * 0.12, sz * 0.56, sz * 0.14);
+        }
+      }
+
+      function downloadResultCardPng(opts) {
+        const w = 1200, h = 630;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d');
+
+        // Background
+        const bg = g.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#041029');
+        bg.addColorStop(0.5, '#0b1e54');
+        bg.addColorStop(1, '#1d0d3d');
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+
+        // Subtle grid
+        g.strokeStyle = 'rgba(56,189,248,0.14)'; g.lineWidth = 2;
+        for (let x = 0; x < w; x += 60) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+        for (let y = 0; y < h; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+
+        // Neon border
+        g.strokeStyle = opts.cleared ? '#7dff00' : '#00f0ff';
+        g.lineWidth = 10;
+        g.strokeRect(24, 24, w - 48, h - 48);
+
+        // Left: custom player cube icon
+        const skinCol = (store.skin && store.skin.color) || '#7dff00';
+        const skinObj = SKIN_COLORS.find(x => x.id === skinCol) || SKIN_COLORS[0];
+        g.save();
+        g.translate(155, 250);
+        g.rotate(-0.1);
+        g.shadowColor = skinCol; g.shadowBlur = 32;
+        g.fillStyle = skinCol; g.fillRect(-72, -72, 144, 144);
+        g.shadowBlur = 0;
+        g.strokeStyle = '#050811'; g.lineWidth = 7; g.strokeRect(-72, -72, 144, 144);
+        g.fillStyle = skinObj.accent;
+        g.fillRect(-38, -32, 26, 26); g.fillRect(12, -32, 26, 26); g.fillRect(-38, 18, 76, 20);
+        g.restore();
+
+        // Top badge
+        g.fillStyle = opts.cleared ? '#7dff00' : '#fb923c';
+        g.font = '900 28px "Pretendard", system-ui, sans-serif';
+        g.fillText(opts.cleared ? '★ STAGE CLEAR!' : '⚡ GEOMETRY DASH 2.2 RECORD', 280, 120);
+
+        // Stage title
+        g.fillStyle = '#ffffff';
+        g.font = '900 58px "Pretendard", system-ui, sans-serif';
+        g.fillText(String(opts.title || 'Stage').slice(0, 22), 280, 198);
+
+        // Player name + equipped title + streak
+        const cardUser = store.currentUser ? getUserData(store.currentUser) : null;
+        const cardMeta = cardUser ? cardUser.meta : null;
+        const equippedTitle = cardMeta && cardMeta.title ? getTitleLabel(cardMeta.title) : '';
+        g.fillStyle = '#bae6fd';
+        g.font = '800 30px "Chakra Petch", "Noto Sans KR", sans-serif';
+        g.fillText(`PLAYER: ${store.currentUser || '플레이어'}${equippedTitle ? ` [${equippedTitle}]` : ''}`, 280, 254);
+
+        // Big percentage
+        g.fillStyle = opts.cleared ? '#7dff00' : '#00f0ff';
+        g.font = '900 132px "Chakra Petch", "Noto Sans KR", sans-serif';
+        g.fillText(`${Math.floor(opts.pct)}%`, 280, 412);
+
+        // Stats row + retention badges
+        const stats = [
+          `시도 ${opts.attempts}회`,
+          `코인 ★ ${opts.coins}/${opts.totalCoins}`,
+          `아슬아슬 ${opts.closeCalls}회`,
+          `최대 콤보 x${opts.maxCombo}`,
+        ];
+        if (cardMeta) {
+          stats.push(`🔥 ${cardMeta.streak}일 연속`);
+          stats.push(`업적 ${Object.keys(cardMeta.achievements || {}).length}/${ACHIEVEMENTS.length}`);
+        }
+        if (opts.duelText) stats.push(opts.duelText);
+        g.fillStyle = '#f8fafc';
+        g.font = '800 22px "Chakra Petch", "Noto Sans KR", sans-serif';
+        g.fillText(stats.join('   ·   '), 82, 518);
+
+        // Progress bar at bottom
+        g.fillStyle = 'rgba(255,255,255,0.16)';
+        g.fillRect(82, 548, w - 164, 24);
+        g.fillStyle = opts.cleared ? '#7dff00' : '#00f0ff';
+        g.fillRect(82, 548, (w - 164) * Math.max(0.02, Math.min(1, opts.pct / 100)), 24);
+
+        // Watermark CTA for viral sharing
+        g.fillStyle = 'rgba(253, 224, 71, 0.9)';
+        g.font = '800 18px "Chakra Petch", "Noto Sans KR", sans-serif';
+        g.fillText('GEOMETRY DASH 2.2 · 친구에게 도전해 보세요!', 82, 602);
+
+        // Export PNG
+        c.toBlob((blob) => {
+          if (!blob) return;
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `gd22-${String(opts.title || 'record').replace(/[^a-zA-Z0-9가-힣_-]/g, '_')}-${Math.floor(opts.pct)}pct.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+          showToast('결과 이미지(PNG) 저장 완료! SNS/단톡방에 공유해 보세요!');
+        }, 'image/png');
+      }
+
+      function renderSkinModal() {
+        const curColor = (store.skin && store.skin.color) || '#7dff00';
+        const curFace = (store.skin && store.skin.face) || 'classic';
+        const curTrail = (store.skin && store.skin.trail) || 'rainbow';
+
+        const cRow = document.getElementById('skinColorRow');
+        cRow.innerHTML = '';
+        SKIN_COLORS.forEach((sc) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'skin-swatch' + (curColor === sc.id ? ' active' : '');
+          b.style.background = sc.id;
+          b.title = sc.label;
+          b.onclick = () => { store.skin.color = sc.id; saveStore(); renderSkinModal(); };
+          cRow.appendChild(b);
+        });
+
+        const fGrid = document.getElementById('skinFaceGrid');
+        fGrid.innerHTML = '';
+        SKIN_FACES.forEach((sf) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'skin-choice-btn' + (curFace === sf.id ? ' active' : '');
+          b.textContent = sf.label;
+          b.onclick = () => { store.skin.face = sf.id; saveStore(); renderSkinModal(); };
+          fGrid.appendChild(b);
+        });
+
+        const tGrid = document.getElementById('skinTrailGrid');
+        tGrid.innerHTML = '';
+        SKIN_TRAILS.forEach((st) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'skin-choice-btn' + (curTrail === st.id ? ' active' : '');
+          b.textContent = st.label;
+          b.onclick = () => { store.skin.trail = st.id; saveStore(); renderSkinModal(); };
+          tGrid.appendChild(b);
+        });
+
+        // Draw preview cube + trail
+        const pc = document.getElementById('skinPreviewCanvas');
+        if (pc) {
+          const g = pc.getContext('2d');
+          g.clearRect(0, 0, pc.width, pc.height);
+          for (let i = 0; i < 16; i++) {
+            const x = 18 + i * 7;
+            const life = i / 16;
+            const tCol = curTrail === 'rainbow' ? `hsl(${Math.round(i * 22)},100%,60%)`
+              : (curTrail === 'fire' ? (i > 10 ? '#fef08a' : (i > 5 ? '#fb923c' : '#ef4444'))
+              : (curTrail === 'cyan' ? '#00f0ff' : curColor));
+            g.globalAlpha = life * 0.85;
+            g.fillStyle = tCol;
+            g.fillRect(x, 39 - (6 + life * 10) / 2, 9, 6 + life * 10);
+          }
+          g.globalAlpha = 1;
+          const skinObj = SKIN_COLORS.find(x => x.id === curColor) || SKIN_COLORS[0];
+          const sz = 46;
+          g.save();
+          g.translate(154, 39);
+          g.fillStyle = curColor;
+          g.fillRect(-sz / 2, -sz / 2, sz, sz);
+          g.strokeStyle = '#050811'; g.lineWidth = 3;
+          g.strokeRect(-sz / 2, -sz / 2, sz, sz);
+          const origCtx = ctx;
+          g.fillStyle = skinObj.accent;
+          if (curFace === 'demon') {
+            g.fillRect(-14, -10, 10, 6); g.fillRect(4, -10, 10, 6); g.fillRect(-11, 5, 22, 6);
+          } else if (curFace === 'smile') {
+            g.beginPath(); g.arc(-8, -6, 3.5, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(8, -6, 3.5, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = skinObj.accent; g.lineWidth = 3;
+            g.beginPath(); g.arc(0, 1, 11, 0.2, Math.PI - 0.2); g.stroke();
+          } else if (curFace === 'creeper') {
+            g.fillRect(-13, -12, 8, 8); g.fillRect(5, -12, 8, 8);
+            g.fillRect(-5, -4, 10, 8); g.fillRect(-10, 3, 6, 12); g.fillRect(4, 3, 6, 12);
+          } else if (curFace === 'bolt') {
+            g.beginPath(); g.moveTo(3, -15); g.lineTo(-8, 2); g.lineTo(1, 2); g.lineTo(-4, 15); g.lineTo(9, -3); g.lineTo(0, -3); g.closePath(); g.fill();
+          } else {
+            g.fillRect(-13, -11, 9, 9); g.fillRect(4, -11, 9, 9); g.fillRect(-13, 6, 26, 6);
+          }
+          g.restore();
+          void origCtx;
+        }
+      }
+
+      function renderDuelModal() {
+        const rm = store.rivalMode || 'off';
+        const labels = {
+          off: '꺼짐 (솔로 모드)',
+          pb: '내 최고기록 고스트',
+          bot_easy: '초보 봇 (70% · 스마트 AI)',
+          bot_pro: '고수 봇 (92% · 스마트 AI)',
+          bot_demon: '데몬 봇 (100% · 스마트 AI)',
+          friend: friendChallenge ? `친구: ${friendChallenge.nick} (${friendChallenge.pct}%)` : '친구 고스트 없음',
+        };
+        document.getElementById('duelActiveSummary').textContent = labels[rm] || rm;
+        const fBtn = document.getElementById('duelFriendModeBtn');
+        if (fBtn) fBtn.classList.toggle('hidden', !friendChallenge);
+        document.querySelectorAll('.duel-mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.rival === rm);
+        });
+        const sel = document.getElementById('duelStageSelect');
+        if (sel) {
+          const all = [...OFFICIAL_LEVELS, ...getAllCommunityLevels()];
+          const prev = sel.value || (activeLevel && activeLevel.id) || OFFICIAL_LEVELS[0].id;
+          sel.innerHTML = all.map(l => {
+            const hasG = store.ghosts && store.ghosts[l.id] ? ` (${store.ghosts[l.id].pct}% 기록)` : '';
+            return `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}${hasG}</option>`;
+          }).join('');
+          if (all.some(l => l.id === prev)) sel.value = prev;
+        }
+        // Online server players list
+        updateOnlineBadge();
+        const signInBtn = document.getElementById('onlineSignInBtn');
+        if (signInBtn) signInBtn.classList.toggle('hidden', !!cloudAuthUser);
+        const onEl = document.getElementById('onlinePlayersList');
+        if (onEl) {
+          if (!cloudAuthUser) {
+            onEl.innerHTML = '<div style="font-size:11px;color:#bbf7d0;font-weight:700;padding:4px 2px;">현재 서버에 접속한 사람 목록과 초대 기능은 위 [Google 로그인] 후 실시간으로 연결됩니다.</div>';
+          } else if (!cloudOnlinePlayers.length) {
+            onEl.innerHTML = '<div style="font-size:11px;color:#bbf7d0;font-weight:700;padding:4px 2px;">접속 정보를 불러오는 중...</div>';
+          } else {
+            onEl.innerHTML = '';
+            cloudOnlinePlayers.forEach((p) => {
+              const isMe = cloudAuthUser && p.uid === cloudAuthUser.uid;
+              const statusTxt = p.status === 'duel'
+                ? '대결 중'
+                : (p.status === 'playing' ? `플레이 중${p.levelTitle ? ' · ' + p.levelTitle : ''}` : '로비 대기');
+              const row = document.createElement('div');
+              row.className = 'online-row';
+              const isBusyDuel = p.status === 'duel';
+              const actionHtml = isMe
+                ? '<span style="font-size:10px;color:#94a3b8;font-weight:800;">접속 중</span>'
+                : (isBusyDuel
+                  ? '<button type="button" class="btn btn-dark btn-sm" disabled style="padding:4px 10px;font-size:11px;opacity:0.55;cursor:not-allowed;">대결 중</button>'
+                  : '<button type="button" class="btn btn-orange btn-sm" style="padding:4px 10px;font-size:11px;">초대하기</button>');
+              row.innerHTML = `
+                <div class="online-row-left">
+                  <span class="online-color-dot" style="background:${escapeHtml(p.color || '#7dff00')};"></span>
+                  <div style="min-width:0;">
+                    <div class="online-name">${escapeHtml(p.nick)}${isMe ? ' <span style="color:#7dff00;font-size:10px;">(나)</span>' : ''}</div>
+                    <div class="online-status ${p.status !== 'lobby' ? 'busy' : ''}">${escapeHtml(statusTxt)}</div>
+                  </div>
+                </div>
+                ${actionHtml}
+              `;
+              if (!isMe && !isBusyDuel) {
+                row.querySelector('button').onclick = () => {
+                  const lid = (document.getElementById('duelStageSelect') || {}).value || OFFICIAL_LEVELS[0].id;
+                  const targetLvl = findLevelById(lid) || OFFICIAL_LEVELS[0];
+                  sendCloudMsg({
+                    type: 'GD_CLOUD_INVITE_SEND',
+                    toUid: p.uid,
+                    toNick: p.nick,
+                    levelId: targetLvl.id,
+                    levelTitle: targetLvl.title,
+                  });
+                };
+              }
+              onEl.appendChild(row);
+            });
+          }
+        }
+        const cdEl = document.getElementById('cloudDuelList');
+        if (cdEl) {
+          if (!cloudDuels.length) {
+            cdEl.innerHTML = '<div style="font-size:11px;color:#94a3b8;font-weight:700;">아직 공개된 도전장이 없습니다. 위 [☁ 클라우드 공개] 버튼으로 첫 도전장을 올려보세요!</div>';
+          } else {
+            cdEl.innerHTML = '';
+            cloudDuels.forEach((d) => {
+              const row = document.createElement('div');
+              row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:7px;background:rgba(30,41,59,0.85);font-size:11px;font-weight:800;';
+              row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(d.nick)} · ${escapeHtml(d.levelTitle)} (${d.pct}%)</span><button type="button" class="btn btn-orange btn-sm" style="padding:3px 8px;font-size:11px;">대결</button>`;
+              row.querySelector('button').onclick = () => {
+                const lvl = findLevelById(d.levelId);
+                if (!lvl) { showToast('해당 맵을 찾을 수 없습니다.'); return; }
+                leaveActiveMatch();
+                friendChallenge = { levelId: d.levelId, nick: d.nick, pct: d.pct, time: d.time, pts: d.pts };
+                store.rivalMode = 'friend';
+                saveStore();
+                closeDuelModal();
+                startPlay(lvl, false);
+                showToast(`⚔ ${d.nick}(${d.pct}%) 고스트와 실시간 대결!`);
+              };
+              cdEl.appendChild(row);
+            });
+          }
+        }
+      }
+
+      function openDuelModal() {
+        duelModalOpen = true;
+        document.getElementById('duelModal').classList.remove('hidden');
+        renderDuelModal();
+      }
+      function closeDuelModal() {
+        duelModalOpen = false;
+        document.getElementById('duelModal').classList.add('hidden');
+      }
+      function openSkinModal() {
+        skinModalOpen = true;
+        document.getElementById('skinModal').classList.remove('hidden');
+        renderSkinModal();
+      }
+      function closeSkinModal() {
+        skinModalOpen = false;
+        document.getElementById('skinModal').classList.add('hidden');
+      }
+
       function initRun(level, attempt) {
         const p1 = makeActor(0, 0, 1);
+        const prevBest = (store.currentUser && getUserData(store.currentUser).levelBest[level.id]) || 0;
         run = {
           level,
           attempt: attempt || 1,
@@ -2144,6 +4603,16 @@
           entryTimer: 0,
           progress: 0,
           bestInRun: 0,
+          prevBestPct: prevBest,
+          newBestFired: prevBest <= 0 || prevBest >= 100,
+          closeIds: new Set(),
+          closeCalls: 0,
+          combo: 0,
+          maxCombo: 0,
+          comboTimer: 0,
+          ghostPts: [[0, 0, 0, 1]],
+          ghostSampleTimer: 0,
+          rival: getRivalGhostForLevel(level),
           camX: 0,
           camY: 0,
           camZoom: 1.0,
@@ -2153,7 +4622,11 @@
         particles = [];
         beams = [];
         trail = [];
+        popTexts = [];
         audio.reset();
+        if (isCustomMusicActive()) {
+          syncCustomAudioPlayback(appState === 'playing', 0);
+        }
       }
 
       function restoreFromCheckpoint() {
@@ -2194,6 +4667,9 @@
         trail = [];
         input.held = false;
         input.pressBuf = 0;
+        if (isCustomMusicActive()) {
+          syncCustomAudioPlayback(appState === 'playing', cp.elapsed);
+        }
         input.jumpBuf = 0;
         spawnBurst(p1.x + p1.size() * 0.5, p1.y + p1.size() * 0.5, '#4ade80', 12, 7);
       }
@@ -2242,18 +4718,44 @@
         run.shake = 1.0;
         run.flash = 0.8;
         audio.sfxDeath();
-        const col = MODES[actor.mode].color;
+        const col = (actor.mode === 'cube' && store.skin && store.skin.color) ? store.skin.color : MODES[actor.mode].color;
         spawnBurst(actor.x + actor.size() * 0.5, actor.y + actor.size() * 0.5, col, 24, 13);
 
-        // Save progress & attempt to account
+        // Save ghost path & death marker for visual tension + duel challenges
+        recordDeathSpot(run.level.id, actor.x + actor.size() * 0.5, actor.y + actor.size() * 0.5);
+        saveBestGhost(run.level.id, run.bestInRun, run.elapsed, run.ghostPts);
+
+        // Notify live 1:1 opponent of crash immediately
+        if (activeMatch && cloudAuthUser) {
+          sendCloudMsg({
+            type: 'GD_CLOUD_MATCH_STATE',
+            force: true,
+            state: {
+              nick: store.currentUser || cloudAuthUser.displayName || '플레이어',
+              x: actor.x, y: actor.y,
+              mode: Math.max(0, MODE_LIST.indexOf(actor.mode)),
+              gravDir: actor.gravDir,
+              pct: run.progress,
+              dead: true,
+              finished: false,
+              finishTime: 0,
+              color: (store.skin && store.skin.color) || '#7dff00',
+            },
+          });
+        }
+
+        // Save progress, daily stats & attempt to account
         if (store.currentUser) {
           const u = getUserData(store.currentUser);
           const pct = Math.floor(run.bestInRun);
           u.totalAttempts += 1;
           if (pct > u.bestPct) u.bestPct = pct;
           u.levelBest[run.level.id] = Math.max(u.levelBest[run.level.id] || 0, pct);
+          recordRunStats(run.level, pct, false, run.closeCalls || 0, run.maxCombo || 0, run.coinsCollected || 0, false);
           saveStore();
           refreshAccountBar();
+        } else {
+          saveStore();
         }
       }
 
@@ -2292,6 +4794,10 @@
         const gDir = actor.gravDir;
         const speed = 10.35 * run.speedMult;
         const miniMult = actor.mini ? 1.2 : 1.0;
+        const sens = getSensitivity();
+        const shipSens = 0.7 + sens * 0.3;   // 1.0x -> 1.0
+        const waveSens = 0.75 + sens * 0.25; // 1.0x -> 1.0
+        const jumpSens = 0.9 + sens * 0.1;   // 1.0x -> 1.0
 
         actor.prevY = actor.y;
         const isDashing = actor.dashTimer > 0 && (actor.dashForce || held);
@@ -2315,7 +4821,7 @@
         } else switch (actor.mode) {
           case 'cube': {
             if (actor.onGround && (held || input.jumpBuf > 0)) {
-              actor.vy = (actor.mini ? 17.6 : 19.6) * gDir;
+              actor.vy = (actor.mini ? 17.6 : 19.6) * jumpSens * gDir;
               actor.onGround = false;
               actor.sx = 0.86; actor.sy = 1.16;
               audio.sfxJump();
@@ -2328,11 +4834,12 @@
             break;
           }
           case 'ship': {
-            const g = 33 * miniMult;
-            const thrust = 66 * miniMult;
+            const g = 33 * miniMult * shipSens;
+            const thrust = 66 * miniMult * shipSens;
+            const maxShipVy = 11.5 * (0.78 + sens * 0.22);
             const accel = held ? (thrust - g) * gDir : -g * gDir;
             actor.vy += accel * dt;
-            actor.vy = Math.max(-11.5, Math.min(11.5, actor.vy));
+            actor.vy = Math.max(-maxShipVy, Math.min(maxShipVy, actor.vy));
             break;
           }
           case 'ball': {
@@ -2350,7 +4857,7 @@
           }
           case 'ufo': {
             if (freshPress) {
-              actor.vy = (actor.mini ? 12.2 : 13.6) * gDir;
+              actor.vy = (actor.mini ? 12.2 : 13.6) * jumpSens * gDir;
               actor.onGround = false;
               actor.sx = 1.16; actor.sy = 0.84;
               audio.sfxUfo();
@@ -2362,20 +4869,20 @@
             break;
           }
           case 'wave': {
-            // Exact 45-degree straight diagonal movement!
-            actor.vy = (held ? speed : -speed) * gDir;
+            // Exact 45-degree straight diagonal movement at 1.0x sensitivity!
+            actor.vy = (held ? speed : -speed) * waveSens * gDir;
             break;
           }
           case 'robot': {
             if (actor.onGround && freshPress) {
-              actor.vy = (actor.mini ? 11.2 : 12.2) * gDir;
+              actor.vy = (actor.mini ? 11.2 : 12.2) * jumpSens * gDir;
               actor.robotHold = 0.20;
               actor.onGround = false;
               actor.sx = 0.85; actor.sy = 1.18;
               audio.sfxJump();
               consumed = true;
             } else if (!actor.onGround && held && actor.robotHold > 0) {
-              actor.vy += 48 * gDir * dt;
+              actor.vy += 48 * jumpSens * gDir * dt;
               actor.robotHold -= dt;
             } else if (!held) {
               actor.robotHold = 0;
@@ -2403,8 +4910,9 @@
               spawnBurst(actor.x + sz * 0.5, actor.y + sz * 0.5, '#facc15', 5, 5);
               consumed = true;
             }
-            actor.vy -= 36 * miniMult * actor.gravDir * dt;
-            actor.vy = Math.max(-13.5, Math.min(13.5, actor.vy));
+            actor.vy -= 36 * miniMult * shipSens * actor.gravDir * dt;
+            const maxSwingVy = 13.5 * (0.78 + sens * 0.22);
+            actor.vy = Math.max(-maxSwingVy, Math.min(maxSwingVy, actor.vy));
             break;
           }
         }
@@ -2501,6 +5009,10 @@
             if (rectsOverlap(px1 + 0.06, py1 + 0.06, px2 - 0.06, py2 - 0.06, o.x + 0.30, o.y + 0.06, o.x + 0.70, o.y + 0.68)) {
               triggerActorDeath(actor); return;
             }
+            if (!run.closeIds.has(o.id) && rectsOverlap(px1 - 0.12, py1 - 0.12, px2 + 0.12, py2 + 0.12, o.x + 0.18, o.y + 0.06, o.x + 0.82, o.y + 0.88)) {
+              run.closeIds.add(o.id); run.closeCalls += 1; run.combo += 1; run.comboTimer = 2.6; run.maxCombo = Math.max(run.maxCombo, run.combo);
+              spawnPopText(actor.x + 0.5, actor.y + 1.4, run.combo >= 2 ? `CLOSE x${run.combo}!` : 'CLOSE!', '#e879f9', run.combo >= 3 ? 1.25 : 1);
+            }
           } else if (o.type === 'mini_spike') {
             if (rectsOverlap(px1 + 0.06, py1 + 0.06, px2 - 0.06, py2 - 0.06, o.x + 0.28, o.y + 0.04, o.x + 0.72, o.y + 0.42)) {
               triggerActorDeath(actor); return;
@@ -2534,6 +5046,10 @@
             if (circleRect(o.x + 0.5, o.y + 0.5, 0.63, px1 + 0.06, py1 + 0.06, px2 - 0.06, py2 - 0.06)) {
               triggerActorDeath(actor); return;
             }
+            if (!run.closeIds.has(o.id) && circleRect(o.x + 0.5, o.y + 0.5, 1.02, px1, py1, px2, py2)) {
+              run.closeIds.add(o.id); run.closeCalls += 1; run.combo += 1; run.comboTimer = 2.6; run.maxCombo = Math.max(run.maxCombo, run.combo);
+              spawnPopText(actor.x + 0.5, actor.y + 1.4, run.combo >= 2 ? `CLOSE x${run.combo}!` : 'CLOSE!', '#e879f9', run.combo >= 3 ? 1.25 : 1);
+            }
           } else if (o.type === 'big_saw') {
             if (circleRect(o.x + 0.5, o.y + 0.5, 0.98, px1 + 0.06, py1 + 0.06, px2 - 0.06, py2 - 0.06)) {
               triggerActorDeath(actor); return;
@@ -2542,6 +5058,10 @@
             const my = getMovingSawY(o, run.elapsed);
             if (circleRect(o.x + 0.5, my + 0.5, 0.62, px1 + 0.06, py1 + 0.06, px2 - 0.06, py2 - 0.06)) {
               triggerActorDeath(actor); return;
+            }
+            if (!run.closeIds.has(o.id) && circleRect(o.x + 0.5, my + 0.5, 1.05, px1, py1, px2, py2)) {
+              run.closeIds.add(o.id); run.closeCalls += 1; run.combo += 1; run.comboTimer = 2.6; run.maxCombo = Math.max(run.maxCombo, run.combo);
+              spawnPopText(actor.x + 0.5, actor.y + 1.4, run.combo >= 2 ? `CLOSE x${run.combo}!` : 'CLOSE!', '#fb923c', run.combo >= 3 ? 1.25 : 1);
             }
           } else if (o.type === 'gear') {
             if (circleRect(o.x + 0.5, o.y + 0.5, 0.68, px1 + 0.06, py1 + 0.06, px2 - 0.06, py2 - 0.06)) {
@@ -2749,13 +5269,13 @@
         ctx.lineWidth = 2.6;
 
         if (actor.mode === 'cube') {
-          ctx.fillStyle = m.color;
+          const skinCol = (store.skin && store.skin.color) || m.color;
+          const skinFace = (store.skin && store.skin.face) || 'classic';
+          const skinMeta = SKIN_COLORS.find(x => x.id === skinCol);
+          ctx.fillStyle = skinCol;
           ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
           ctx.strokeRect(-sz / 2, -sz / 2, sz, sz);
-          ctx.fillStyle = m.accent;
-          ctx.fillRect(-sz * 0.28, -sz * 0.24, sz * 0.2, sz * 0.2);
-          ctx.fillRect(sz * 0.08, -sz * 0.24, sz * 0.2, sz * 0.2);
-          ctx.fillRect(-sz * 0.28, sz * 0.12, sz * 0.56, sz * 0.14);
+          drawCubeFace(sz, skinFace, skinMeta ? skinMeta.accent : m.accent);
         } else if (actor.mode === 'ship') {
           ctx.fillStyle = m.color;
           ctx.beginPath();
@@ -2881,13 +5401,30 @@
           ctx.fillRect(-bleedX, -bleedY, width + bleedX * 2, height + bleedY * 2);
         }
 
-        // Parallax squares
+        // Layered parallax silhouettes (distant diamonds + mid pillars + horizon glow)
+        const spanFar = tile * 8;
+        const offFar = ((camX * tile * 0.08) % spanFar + spanFar) % spanFar;
+        ctx.fillStyle = 'rgba(255,255,255,0.035)';
+        for (let x = -bleedX - spanFar; x < width + bleedX + spanFar; x += spanFar) {
+          const dx = x - offFar + spanFar * 0.5;
+          const dy = height * 0.34;
+          const dr = tile * 1.45;
+          ctx.beginPath();
+          ctx.moveTo(dx, dy - dr); ctx.lineTo(dx + dr, dy); ctx.lineTo(dx, dy + dr); ctx.lineTo(dx - dr, dy);
+          ctx.closePath(); ctx.fill();
+        }
         const span = tile * 6;
-        const off = ((camX * tile * 0.15) % span + span) % span;
+        const off = ((camX * tile * 0.16) % span + span) % span;
         ctx.fillStyle = 'rgba(0,0,0,0.16)';
         for (let x = -bleedX - span; x < width + bleedX + span; x += span) {
-          ctx.fillRect(x - off, height * 0.12, span * 0.72, height * 0.55);
+          ctx.fillRect(x - off, height * 0.14, span * 0.68, height * 0.52);
         }
+        // Subtle glowing horizon band along floor
+        const horG = ctx.createLinearGradient(0, groundY - tile * 2.2, 0, groundY);
+        horG.addColorStop(0, 'rgba(255,255,255,0)');
+        horG.addColorStop(1, 'rgba(255,255,255,0.09)');
+        ctx.fillStyle = horG;
+        ctx.fillRect(-bleedX, groundY - tile * 2.2, width + bleedX * 2, tile * 2.2);
 
         // Editor Grid
         if (isEditor) {
@@ -2905,17 +5442,31 @@
           }
         }
 
-        // Ceiling
+        // Ceiling with subtle scrolling bevels
         const ceilY = groundY - CEILING_Y * tile;
         const cg = ctx.createLinearGradient(0, ceilY - tile * 3, 0, ceilY);
         cg.addColorStop(0, theme.grBot); cg.addColorStop(1, theme.grTop);
         ctx.fillStyle = cg; ctx.fillRect(-bleedX, -bleedY, width + bleedX * 2, ceilY + bleedY);
-        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(-bleedX, ceilY - 2, width + bleedX * 2, 3);
+        const gTileSpan = tile * 2;
+        const gOff = ((camX * tile) % gTileSpan + gTileSpan) % gTileSpan;
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1.5;
+        for (let gx = -bleedX - gTileSpan; gx < width + bleedX + gTileSpan; gx += gTileSpan) {
+          ctx.beginPath(); ctx.moveTo(gx - gOff, ceilY); ctx.lineTo(gx - gOff, ceilY - tile * 1.4); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(-bleedX, ceilY - 2, width + bleedX * 2, 3);
 
-        // Ground
+        // Ground with authentic scrolling grid bevels
         const gg = ctx.createLinearGradient(0, groundY, 0, height + bleedY);
         gg.addColorStop(0, theme.grTop); gg.addColorStop(1, theme.grBot);
         ctx.fillStyle = gg; ctx.fillRect(-bleedX, groundY, width + bleedX * 2, height - groundY + bleedY);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        for (let gx = -bleedX - gTileSpan; gx < width + bleedX + gTileSpan; gx += gTileSpan) {
+          const bx = gx - gOff;
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.strokeRect(bx + 4, groundY + 6, gTileSpan - 8, tile * 1.15);
+          ctx.fillRect(bx + 10, groundY + 12, gTileSpan - 20, tile * 0.42);
+        }
         ctx.fillStyle = '#ffffff'; ctx.fillRect(-bleedX, groundY - 1.5, width + bleedX * 2, 3.5);
 
         // Finish Gate
@@ -3336,9 +5887,110 @@
           ctx.globalAlpha = 1;
         }
 
+        // BEST % vertical glowing marker line
+        if (!isEditor && appState === 'playing' && run.prevBestPct > 0 && run.prevBestPct < 100) {
+          const bx = originX + (level.length * (run.prevBestPct / 100)) * tile;
+          if (bx > -120 && bx < width + 120) {
+            ctx.save();
+            ctx.strokeStyle = '#facc15';
+            ctx.globalAlpha = 0.72;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath(); ctx.moveTo(bx, groundY - CEILING_Y * tile); ctx.lineTo(bx, groundY); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 12px "Pretendard", system-ui, sans-serif';
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.fillText(`BEST ${Math.floor(run.prevBestPct)}%`, bx, groundY - CEILING_Y * tile + 18);
+            ctx.restore();
+          }
+        }
+
+        // Recent death spot markers (X)
+        if (!isEditor && appState === 'playing' && store.deaths && Array.isArray(store.deaths[level.id])) {
+          const pulse = 0.45 + 0.35 * Math.sin(performance.now() * 0.008);
+          ctx.save();
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = pulse;
+          store.deaths[level.id].forEach(([dx, dy]) => {
+            const sx = originX + dx * tile;
+            const sy = groundY - dy * tile;
+            if (sx < -40 || sx > width + 40) return;
+            const r = tile * 0.24;
+            ctx.beginPath();
+            ctx.moveTo(sx - r, sy - r); ctx.lineTo(sx + r, sy + r);
+            ctx.moveTo(sx + r, sy - r); ctx.lineTo(sx - r, sy + r);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Rival Ghost silhouette (Live 1:1 opponent / Friend challenge / Personal Best / Physics-aware AI Bot)
+        let rivalTagInfo = null;
+        if (!isEditor && appState === 'playing' && run.rival) {
+          const pose = sampleRivalPose(run.rival, run.elapsed, level);
+          if (pose) {
+            const gx = originX + (pose.x + 0.5) * tile;
+            const gy = groundY - (pose.y + 0.5) * tile;
+            if (gx > -80 && gx < width + 80) {
+              const rColor = pose.color || run.rival.color || '#fb923c';
+              ctx.save();
+              ctx.globalAlpha = pose.live ? (pose.dead ? 0.25 : 0.72) : 0.54;
+              ctx.translate(gx, gy);
+              if (pose.gravDir === -1) ctx.scale(1, -1);
+              ctx.fillStyle = rColor;
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.4;
+              if (pose.mode === 'ball') {
+                ctx.beginPath(); ctx.arc(0, 0, tile * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              } else if (pose.mode === 'wave') {
+                ctx.beginPath();
+                ctx.moveTo(tile * 0.42, 0); ctx.lineTo(-tile * 0.36, -tile * 0.34); ctx.lineTo(-tile * 0.36, tile * 0.34);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+              } else if (pose.mode === 'ship' || pose.mode === 'ufo') {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, tile * 0.48, tile * 0.28, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+              } else {
+                const airborne = pose.y > 0.08;
+                if (airborne) ctx.rotate(pose.x * 1.45);
+                ctx.fillRect(-tile * 0.44, -tile * 0.44, tile * 0.88, tile * 0.88);
+                ctx.strokeRect(-tile * 0.44, -tile * 0.44, tile * 0.88, tile * 0.88);
+                ctx.fillStyle = '#050811';
+                ctx.fillRect(-tile * 0.22, -tile * 0.18, tile * 0.16, tile * 0.16);
+                ctx.fillRect(tile * 0.06, -tile * 0.18, tile * 0.16, tile * 0.16);
+              }
+              ctx.restore();
+              const labelTxt = pose.live ? `${run.rival.nick} (${pose.pct}%)` : run.rival.nick;
+              rivalTagInfo = { gx, gy, tag: labelTxt, color: rColor };
+            }
+          }
+        }
+
         // Actors
         if (!isEditor && (!run.dead || run.hitstop > 0)) {
           run.actors.forEach(a => drawActor(a, proj));
+        }
+
+        // Rival name pill drawn above actors so it stays legible during dead-heat ties
+        if (rivalTagInfo) {
+          const { gx, gy, tag, color } = rivalTagInfo;
+          const tagY = Math.max(46, gy - tile * 1.18);
+          ctx.save();
+          ctx.font = '800 11px "Pretendard", system-ui, sans-serif';
+          const tw = ctx.measureText(tag).width + 12;
+          ctx.fillStyle = 'rgba(5,11,29,0.92)';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(gx - tw / 2, tagY, tw, 18, 4) : ctx.rect(gx - tw / 2, tagY, tw, 18);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tag, gx, tagY + 9.5);
+          ctx.restore();
         }
 
         // Particles
@@ -3351,6 +6003,27 @@
           ctx.fillRect(originX + p.x * tile - ps / 2, groundY - p.y * tile - ps / 2, ps, ps);
         }
         ctx.globalAlpha = 1;
+
+        // Floating popups (CLOSE! / NEW BEST!)
+        if (!isEditor && popTexts.length) {
+          for (let i = 0; i < popTexts.length; i++) {
+            const pt = popTexts[i];
+            const al = Math.max(0, 1 - pt.life / pt.maxLife);
+            const sx = originX + pt.x * tile;
+            const sy = groundY - (pt.y + pt.life * 2.1) * tile;
+            ctx.save();
+            ctx.globalAlpha = al;
+            ctx.font = `900 ${Math.round(18 * pt.scale)}px "Pretendard", system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#04101d';
+            ctx.strokeText(pt.text, sx, sy);
+            ctx.fillStyle = pt.color;
+            ctx.fillText(pt.text, sx, sy);
+            ctx.restore();
+          }
+        }
 
         // World-space ATTEMPT N bold beveled text (classic Geometry Dash start marker)
         if (!isEditor && appState === 'playing') {
@@ -3399,15 +6072,421 @@
       // ============================================================
       // 8. UI RENDERING & EVENTS
       // ============================================================
+      // Daily Challenge, Viral Links, Live Global Ranking, Quests & Achievements
+      // ============================================================
+      const ACHIEVEMENTS = [
+        { id: 'first_try', icon: '⚡', name: '첫 도약', title: '도전자', desc: '첫 플레이 기록 달성', check: (u, m) => u.totalAttempts >= 1 },
+        { id: 'first_clear', icon: '★', name: '첫 완주', title: '클리어러', desc: '스테이지 1개 100% 클리어', check: (u, m) => m.totalClears >= 1 || Object.values(u.levelBest || {}).some((v) => v >= 100) },
+        { id: 'star_20', icon: '🌟', name: '별 수집가', title: '별 사냥꾼', desc: '공식 별 20개 이상 획득', check: (u) => calcOfficialStars(u) >= 20 },
+        { id: 'star_50', icon: '👑', name: '전설의 별', title: '마스터', desc: '공식 별 50개 이상 획득', check: (u) => calcOfficialStars(u) >= 50 },
+        { id: 'close_3', icon: '😱', name: '강심장', title: '클러치 장인', desc: 'CLOSE 콤보 x3 달성', check: (u, m) => m.bestCombo >= 3 },
+        { id: 'demon_clear', icon: '😈', name: '데몬 슬레이어', title: '데몬 슬레이어', desc: '데몬 난이도 스테이지 완주', check: (u) => OFFICIAL_LEVELS.some((l) => /demon/i.test(l.diff) && (u.levelBest[l.id] || 0) >= 100) },
+        { id: 'bot_win', icon: '🤖', name: 'AI 정복자', title: '봇 브레이커', desc: '스마트 AI 봇 상대로 승리', check: (u, m) => m.botWins >= 1 },
+        { id: 'demon_bot', icon: '🔥', name: '데몬 봇 격파', title: '인간 병기', desc: '데몬 봇(100%) 상대 완주 승리', check: (u, m) => m.demonBotWins >= 1 },
+        { id: 'duel_win', icon: '⚔', name: '라이벌 제압', title: '불패의 라이벌', desc: '실시간 1:1 친구 대결 승리', check: (u, m) => m.duelWins >= 1 },
+        { id: 'streak_3', icon: '📅', name: '3일 연속', title: '개근 러너', desc: '3일 연속 출석 플레이', check: (u, m) => m.streak >= 3 },
+        { id: 'coin_5', icon: '🪙', name: '코인 헌터', title: '보물 사냥꾼', desc: '누적 시크릿 코인 5개 수집', check: (u, m) => m.totalCoins >= 5 },
+        { id: 'creator', icon: '🛠', name: '맵 크리에이터', title: '건축가', desc: '커뮤니티에 맵 1개 게시', check: (u, m) => m.mapsPublished >= 1 },
+      ];
+
+      function getTitleLabel(achId) {
+        const found = ACHIEVEMENTS.find((a) => a.id === achId);
+        return found ? found.title : '';
+      }
+
+      function calcOfficialStars(u) {
+        if (!u || !u.levelBest) return 0;
+        let total = 0;
+        OFFICIAL_LEVELS.forEach((l) => {
+          if ((u.levelBest[l.id] || 0) >= 100) total += (l.stars || 5);
+        });
+        return total;
+      }
+
+      function getDailyChallengeInfo() {
+        const day = getTodayKey();
+        let hash = 0;
+        for (let i = 0; i < day.length; i++) hash = (hash * 31 + day.charCodeAt(i)) >>> 0;
+        const level = OFFICIAL_LEVELS[hash % OFFICIAL_LEVELS.length];
+        const targetPct = 55 + ((hash >>> 3) % 4) * 15; // 55 / 70 / 85 / 100
+        return { day, level, targetPct };
+      }
+
+      function getMsUntilMidnight() {
+        const now = new Date();
+        const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        return Math.max(0, next.getTime() - now.getTime());
+      }
+
+      function formatCountdown(ms) {
+        const s = Math.floor(ms / 1000);
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      let rankModalOpen = false;
+      let activeRankTab = 'board';
+      let pendingSharedChallenge = null;
+
+      function parseInitialChallengeParams() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.get('daily') === '1') {
+            const dc = getDailyChallengeInfo();
+            pendingSharedChallenge = {
+              daily: true,
+              levelId: dc.level.id,
+              fromNick: (sp.get('from') || '친구').slice(0, 20),
+              targetPct: Math.max(10, Math.min(100, Number(sp.get('target')) || dc.targetPct)),
+            };
+          } else if (sp.get('stage')) {
+            pendingSharedChallenge = {
+              daily: false,
+              levelId: sp.get('stage').slice(0, 64),
+              fromNick: (sp.get('from') || '친구').slice(0, 20),
+              targetPct: Math.max(0, Math.min(100, Number(sp.get('target')) || 0)),
+            };
+          }
+        } catch (e) {}
+      }
+      parseInitialChallengeParams();
+
+      function copyShareLink(opts) {
+        const payload = {
+          type: 'GD_COPY_SHARE_LINK',
+          daily: !!opts.daily,
+          levelId: opts.levelId || '',
+          fromNick: store.currentUser || '플레이어',
+          target: opts.target || 0,
+          toastText: opts.toastText || '🔗 친구 초대 링크 복사 완료! 단톡방·디스코드에 공유하세요!',
+        };
+        if (!sendCloudMsg(payload)) {
+          try {
+            const url = new URL(window.location.href);
+            url.search = '';
+            if (payload.daily) url.searchParams.set('daily', '1');
+            else if (payload.levelId) url.searchParams.set('stage', payload.levelId);
+            if (payload.fromNick) url.searchParams.set('from', payload.fromNick);
+            if (payload.target) url.searchParams.set('target', String(Math.round(payload.target)));
+            navigator.clipboard?.writeText(url.toString())
+              .then(() => showToast(payload.toastText))
+              .catch(() => showToast('링크를 복사할 수 없습니다.'));
+          } catch (e) {
+            showToast('링크를 복사할 수 없습니다.');
+          }
+        }
+      }
+
+      function checkAchievements(u) {
+        const m = ensureUserMeta(u);
+        let unlockedNow = 0;
+        ACHIEVEMENTS.forEach((a) => {
+          if (!m.achievements[a.id] && a.check(u, m)) {
+            m.achievements[a.id] = true;
+            m.points += 50;
+            unlockedNow += 1;
+            if (!m.title) m.title = a.id;
+            showToast(`🏆 업적 달성! [${a.name}] 칭호 획득 (+50P)`);
+          }
+        });
+        if (unlockedNow > 0) {
+          try { audio.sfxCheckpoint(); } catch (e) {}
+          saveStore();
+        }
+      }
+
+      function recordRunStats(level, pct, cleared, closeCalls, maxCombo, coins, duelWon, botKind) {
+        if (!store.currentUser || !level) return;
+        const u = getUserData(store.currentUser);
+        const m = ensureUserMeta(u);
+        const dc = getDailyChallengeInfo();
+        m.daily.plays += 1;
+        m.totalCloseCalls += Math.max(0, closeCalls || 0);
+        m.bestCombo = Math.max(m.bestCombo, maxCombo || 0);
+        m.daily.closeCombo = Math.max(m.daily.closeCombo, maxCombo || 0);
+        m.totalCoins += Math.max(0, coins || 0);
+        if (cleared) m.totalClears += 1;
+        if (duelWon) m.duelWins += 1;
+        if (botKind === 'bot_easy' || botKind === 'bot_pro' || botKind === 'bot_demon') {
+          m.botWins += 1;
+          if (botKind === 'bot_demon') m.demonBotWins += 1;
+        }
+        if (level.id === dc.level.id) {
+          m.daily.bestPct = Math.max(m.daily.bestPct, pct);
+          if (pct >= dc.targetPct && !m.daily.cleared) {
+            m.daily.cleared = true;
+            m.points += 80;
+            showToast(`🔥 오늘의 챌린지 목표(${dc.targetPct}%) 달성! (+80P)`);
+            try { audio.sfxCheckpoint(); } catch (e) {}
+          }
+        }
+        checkAchievements(u);
+      }
+
+      function renderSharedChallengeBanner() {
+        const banner = document.getElementById('sharedChallengeBanner');
+        if (!banner) return;
+        if (!pendingSharedChallenge) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const lvl = findLevelById(pendingSharedChallenge.levelId) || OFFICIAL_LEVELS[0];
+        const t = pendingSharedChallenge.targetPct;
+        const txt = pendingSharedChallenge.daily
+          ? `🔥 ${pendingSharedChallenge.fromNick}님이 오늘의 챌린지 [${lvl.title}${t ? ` · 목표 ${t}%` : ''}] 도전장을 보냈습니다!`
+          : `⚔ ${pendingSharedChallenge.fromNick}님이 [${lvl.title}${t ? ` · 목표 ${t}%` : ''}] 챌린지에 초대했습니다!`;
+        document.getElementById('sharedChallengeText').textContent = txt;
+        banner.classList.remove('hidden');
+      }
+
+      function renderDailyChallengeStrip() {
+        const el = document.getElementById('dailyChallengeStrip');
+        if (!el) return;
+        const dc = getDailyChallengeInfo();
+        const u = store.currentUser ? getUserData(store.currentUser) : null;
+        const m = u ? ensureUserMeta(u) : getDefaultMeta();
+        const done = m.daily.cleared;
+        const bestToday = Math.floor(m.daily.bestPct || 0);
+        el.innerHTML = `
+          <div class="daily-left">
+            <span class="daily-tag ${done ? 'done' : ''}">${done ? '✓ 오늘 챌린지 완료' : '🔥 오늘의 챌린지'}</span>
+            <span class="daily-stage">${escapeHtml(dc.level.title)}</span>
+            <span class="daily-meta">목표 ${dc.targetPct}% · 내 기록 ${bestToday}%</span>
+            <span class="daily-meta" id="dailyCountdownEl">남은 시간 ${formatCountdown(getMsUntilMidnight())}</span>
+            <span class="streak-chip">🔥 ${m.streak}일 연속</span>
+          </div>
+          <div class="daily-actions">
+            <button type="button" id="dailyPlayBtn" class="btn btn-primary btn-sm">▶ 도전</button>
+            <button type="button" id="dailyShareBtn" class="btn btn-orange btn-sm">🔗 공유</button>
+          </div>
+        `;
+        document.getElementById('dailyPlayBtn').onclick = () => startPlay(dc.level, false);
+        document.getElementById('dailyShareBtn').onclick = () => copyShareLink({
+          daily: true,
+          target: Math.max(dc.targetPct, bestToday),
+          toastText: '🔥 오늘의 챌린지 공유 링크 복사 완료!',
+        });
+      }
+
+      setInterval(() => {
+        const cd = document.getElementById('dailyCountdownEl');
+        if (cd && appState === 'menu') cd.textContent = `남은 시간 ${formatCountdown(getMsUntilMidnight())}`;
+      }, 1000);
+
+      function buildGlobalRanking() {
+        const map = new Map();
+        const ensure = (key, nick, color) => {
+          if (!map.has(key)) {
+            map.set(key, { key, nick, color: color || '#38bdf8', score: 0, clears: 0, bestPct: 0, stars: 0, title: '', isMe: false, ghost: null });
+          }
+          return map.get(key);
+        };
+        // Aggregate real cloud ghosts
+        cloudDuels.forEach((d) => {
+          const row = ensure(`u_${d.authorUid || d.nick}`, d.nick || '플레이어', '#fb923c');
+          row.bestPct = Math.max(row.bestPct, d.pct || 0);
+          if (d.pct >= 100) row.clears += 1;
+          row.score += Math.round((d.pct || 0) * 1.5 + (d.pct >= 100 ? 120 : 0));
+          if (!row.ghost || d.pct > row.ghost.pct) row.ghost = d;
+        });
+        // Aggregate cloud map creators
+        cloudLevels.forEach((l) => {
+          const row = ensure(`u_${l.authorUid || l.author}`, l.author || '크리에이터', '#a78bfa');
+          row.score += (l.likes || 0) * 25 + (l.plays || 0) * 2 + 40;
+        });
+        // Merge current local player
+        if (store.currentUser) {
+          const u = getUserData(store.currentUser);
+          const m = ensureUserMeta(u);
+          const stars = calcOfficialStars(u);
+          const clears = Math.max(m.totalClears, OFFICIAL_LEVELS.filter((l) => (u.levelBest[l.id] || 0) >= 100).length);
+          const myKey = cloudAuthUser ? `u_${cloudAuthUser.uid}` : `me_${store.currentUser}`;
+          const row = ensure(myKey, store.currentUser, (store.skin && store.skin.color) || '#7dff00');
+          row.isMe = true;
+          row.nick = store.currentUser;
+          row.color = (store.skin && store.skin.color) || '#7dff00';
+          row.stars = stars;
+          row.clears = Math.max(row.clears, clears);
+          row.bestPct = Math.max(row.bestPct, u.bestPct || 0);
+          row.title = m.title ? getTitleLabel(m.title) : '';
+          row.score = Math.max(row.score, stars * 30 + clears * 100 + (u.bestPct || 0) * 2 + m.points + m.duelWins * 150 + m.botWins * 60);
+        }
+        return [...map.values()].sort((a, b) => b.score - a.score || b.bestPct - a.bestPct);
+      }
+
+      function renderRankModal() {
+        const u = store.currentUser ? getUserData(store.currentUser) : null;
+        const m = u ? ensureUserMeta(u) : getDefaultMeta();
+        const stars = u ? calcOfficialStars(u) : 0;
+        const achCount = Object.keys(m.achievements || {}).length;
+        const sumBar = document.getElementById('rankSummaryBar');
+        if (sumBar) {
+          const tName = m.title ? `[${getTitleLabel(m.title)}]` : '없음';
+          sumBar.innerHTML = `
+            <span>★ 별 ${stars}개</span>
+            <span>✦ 포인트 ${m.points}P</span>
+            <span>🔥 ${m.streak}일 연속</span>
+            <span>업적 ${achCount}/${ACHIEVEMENTS.length}</span>
+            <span>장착 칭호: <strong style="color:#fde047;">${escapeHtml(tName)}</strong></span>
+          `;
+        }
+        document.querySelectorAll('.rank-tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.ranktab === activeRankTab);
+        });
+        document.getElementById('rankPaneBoard').classList.toggle('hidden', activeRankTab !== 'board');
+        document.getElementById('rankPaneQuests').classList.toggle('hidden', activeRankTab !== 'quests');
+        document.getElementById('rankPaneAch').classList.toggle('hidden', activeRankTab !== 'ach');
+
+        // 1. Global Leaderboard
+        const boardEl = document.getElementById('rankBoardList');
+        const rows = buildGlobalRanking();
+        if (!rows.length) {
+          boardEl.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12px;">아직 등록된 기록이 없습니다. 플레이 후 [내 기록 랭킹에 올리기]를 눌러보세요!</div>';
+        } else {
+          boardEl.innerHTML = '';
+          rows.slice(0, 20).forEach((r, idx) => {
+            const div = document.createElement('div');
+            div.className = 'rank-row' + (r.isMe ? ' me' : '');
+            const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : String(idx + 1)));
+            const posCls = idx === 0 ? 'top1' : (idx === 1 ? 'top2' : (idx === 2 ? 'top3' : ''));
+            div.innerHTML = `
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span class="rank-pos ${posCls}">${medal}</span>
+                <span class="online-color-dot" style="background:${escapeHtml(r.color)};"></span>
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    ${escapeHtml(r.nick)}${r.title ? `<span class="title-chip">${escapeHtml(r.title)}</span>` : ''}${r.isMe ? ' <span style="color:#7dff00;font-size:10px;">(나)</span>' : ''}
+                  </div>
+                  <div class="rank-stats">
+                    <span>점수 ${r.score.toLocaleString()}</span>
+                    <span>최고 ${r.bestPct}%</span>
+                    <span>완주 ${r.clears}회</span>
+                  </div>
+                </div>
+              </div>
+              ${(!r.isMe && r.ghost) ? '<button type="button" class="btn btn-orange btn-sm">⚔ 도전</button>' : ''}
+            `;
+            const duelBtn = div.querySelector('button');
+            if (duelBtn && r.ghost) {
+              duelBtn.onclick = () => {
+                const lvl = findLevelById(r.ghost.levelId);
+                if (!lvl) { showToast('해당 맵을 찾을 수 없습니다.'); return; }
+                friendGhostData = { nick: r.ghost.nick, pct: r.ghost.pct, time: r.ghost.time, levelId: r.ghost.levelId, pts: r.ghost.pts };
+                store.rivalMode = 'friend';
+                saveStore();
+                closeRankModal();
+                startPlay(lvl, false);
+                showToast(`⚔ ${r.ghost.nick}(${r.ghost.pct}%) 고스트와 실시간 대결!`);
+              };
+            }
+            boardEl.appendChild(div);
+          });
+        }
+
+        // 2. Daily Quests
+        const dc = getDailyChallengeInfo();
+        const quests = [
+          { id: 'q_plays', title: '오늘 3판 플레이하기', cur: m.daily.plays, target: 3, reward: 30 },
+          { id: 'q_close', title: 'CLOSE 콤보 x3 달성', cur: m.daily.closeCombo, target: 3, reward: 40 },
+          { id: 'q_daily', title: `오늘의 챌린지 ${dc.targetPct}% 돌파 (${dc.level.title})`, cur: Math.floor(m.daily.bestPct), target: dc.targetPct, reward: 60 },
+        ];
+        const qEl = document.getElementById('rankQuestList');
+        qEl.innerHTML = '';
+        quests.forEach((q) => {
+          const claimed = !!m.daily.claimed[q.id];
+          const done = q.cur >= q.target;
+          const pct = Math.min(100, Math.round((q.cur / Math.max(1, q.target)) * 100));
+          const card = document.createElement('div');
+          card.className = 'quest-card' + (done && !claimed ? ' ready' : '');
+          card.innerHTML = `
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:900;color:#fff;">${escapeHtml(q.title)} <span style="color:#fde047;font-size:11px;">+${q.reward}P</span></div>
+              <div class="quest-prog-track"><div class="quest-prog-fill" style="width:${pct}%;"></div></div>
+              <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-top:4px;font-variant-numeric:tabular-nums;">진행 ${Math.min(q.cur, q.target)} / ${q.target}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${claimed ? 'btn-dark' : (done ? 'btn-primary' : 'btn-dark')}" ${(!done || claimed) ? 'disabled' : ''}>
+              ${claimed ? '완료됨' : (done ? '보상 받기' : '진행 중')}
+            </button>
+          `;
+          if (done && !claimed && u) {
+            card.querySelector('button').onclick = () => {
+              m.daily.claimed[q.id] = true;
+              m.points += q.reward;
+              saveStore();
+              refreshAccountBar();
+              try { audio.sfxCheckpoint(); } catch (e) {}
+              showToast(`🎯 일일 미션 보상 +${q.reward}P 획득!`);
+              renderRankModal();
+            };
+          }
+          qEl.appendChild(card);
+        });
+
+        // 3. Achievements & Titles
+        const achEl = document.getElementById('rankAchGrid');
+        achEl.innerHTML = '';
+        ACHIEVEMENTS.forEach((a) => {
+          const unlocked = !!m.achievements[a.id];
+          const equipped = unlocked && m.title === a.id;
+          const card = document.createElement('div');
+          card.className = 'ach-card' + (unlocked ? ' unlocked' : '') + (equipped ? ' equipped' : '');
+          card.innerHTML = `
+            <div class="ach-name">${a.icon} ${escapeHtml(a.name)}</div>
+            <div class="ach-desc">${escapeHtml(a.desc)}</div>
+            <div style="margin-top:auto;padding-top:4px;display:flex;align-items:center;justify-content:space-between;gap:4px;">
+              <span style="font-size:10px;font-weight:900;color:#fde047;">[${escapeHtml(a.title)}]</span>
+              ${unlocked ? `<button type="button" class="btn btn-sm ${equipped ? 'btn-primary' : 'btn-dark'}" style="padding:3px 7px;font-size:10px;">${equipped ? '장착 중' : '장착'}</button>` : '<span style="font-size:10px;color:#64748b;font-weight:800;">잠김</span>'}
+            </div>
+          `;
+          const btn = card.querySelector('button');
+          if (btn && u) {
+            btn.onclick = () => {
+              m.title = equipped ? '' : a.id;
+              saveStore();
+              refreshAccountBar();
+              showToast(m.title ? `✦ [${a.title}] 칭호를 장착했습니다!` : '칭호 장착 해제');
+              renderRankModal();
+            };
+          }
+          achEl.appendChild(card);
+        });
+      }
+
+      function openRankModal(tab) {
+        if (tab) activeRankTab = tab;
+        rankModalOpen = true;
+        document.getElementById('rankModal').classList.remove('hidden');
+        renderRankModal();
+      }
+      function closeRankModal() {
+        rankModalOpen = false;
+        document.getElementById('rankModal').classList.add('hidden');
+      }
+
       function refreshAccountBar() {
         const nick = store.currentUser;
         if (!nick) return;
         const u = getUserData(nick);
+        const m = ensureUserMeta(u);
         document.getElementById('acctNick').textContent = nick;
+        const tChip = document.getElementById('acctTitleChip');
+        if (tChip) {
+          const tl = m.title ? getTitleLabel(m.title) : '';
+          tChip.textContent = tl;
+          tChip.classList.toggle('hidden', !tl);
+        }
         document.getElementById('acctBest').textContent = `${u.bestPct}%`;
+        const starsEl = document.getElementById('acctStars');
+        if (starsEl) starsEl.textContent = String(calcOfficialStars(u));
         document.getElementById('acctAttempts').textContent = String(u.totalAttempts);
-        document.getElementById('globalMuteBtn').textContent = store.muted ? '소리 꺼짐' : '소리 켜짐';
+        document.getElementById('globalMuteBtn').textContent = store.muted ? '음소거' : '소리';
         document.getElementById('hudMuteBtn').textContent = store.muted ? '음소거' : '소리';
+        renderDailyChallengeStrip();
+        renderSharedChallengeBanner();
+        syncSensitivityUI();
+        syncMusicButtonsUI();
       }
 
       function setScreen(next) {
@@ -3426,12 +6505,20 @@
         if (next !== 'playing') {
           clearTimeout(showEntryBanner._t);
           document.getElementById('gdEntryBanner').classList.add('hidden');
+          if (musicModalPreviewMode !== 'custom') {
+            syncCustomAudioPlayback(false);
+          }
+        }
+        if (next === 'paused') {
+          syncSensitivityUI();
+          syncMusicButtonsUI();
         }
         if (next === 'menu') {
           refreshAccountBar();
           renderOfficialList();
           renderCommunityList();
         }
+        pushPresenceStatus();
       }
 
       function renderOfficialList() {
@@ -3525,17 +6612,37 @@
       }
 
       function renderCommunityList() {
+        updateCloudAuthUI();
         const grid = document.getElementById('communityGrid');
         const userLikes = store.likesByUser[store.currentUser] || [];
+        const legacyMaps = getLocalOnlyUserMaps();
+        const legacyBanner = document.getElementById('cloudLegacyBanner');
+        const legacyText = document.getElementById('cloudLegacyText');
+        if (legacyBanner) {
+          legacyBanner.classList.toggle('hidden', legacyMaps.length === 0);
+          if (legacyText && legacyMaps.length > 0) {
+            legacyText.textContent = `이 기기에만 저장된 내 맵 ${legacyMaps.length}개가 있습니다. 버튼을 누르면 친구 기기에도 바로 표시됩니다!`;
+          }
+        }
+
+        const list = getAllCommunityLevels();
         grid.innerHTML = '';
-        if (store.community.length === 0) {
+        if (list.length === 0) {
           grid.innerHTML = '<div style="color:#cbd5e1;font-weight:700;">아직 게시된 맵이 없습니다. 에디터에서 첫 맵을 게시해보세요!</div>';
           return;
         }
-        store.community.forEach((lvl) => {
+        list.forEach((lvl) => {
+          const isCloud = !!lvl.isCloud;
+          const isSeed = isSeedMapId(lvl.id);
+          const isMineCloud = isCloud && cloudAuthUser && lvl.authorUid === cloudAuthUser.uid;
           const liked = userLikes.includes(lvl.id);
           const rate = lvl.plays > 0 ? Math.round((lvl.clears / lvl.plays) * 100) : 0;
           const dKey = lvl.diff && DIFF_META[lvl.diff] ? lvl.diff : null;
+          const badge = isCloud
+            ? '<span style="font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(34,197,94,0.22);border:1px solid #4ade80;color:#bbf7d0;">🌐 공유중</span>'
+            : (isSeed
+              ? '<span style="font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#bae6fd;">기본</span>'
+              : '<span style="font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(249,115,22,0.22);border:1px solid #fb923c;color:#ffedd5;">로컬 전용</span>');
           const card = document.createElement('div');
           card.className = 'level-card';
           card.innerHTML = `
@@ -3543,6 +6650,7 @@
               <span style="display:flex;align-items:center;gap:6px;min-width:0;">
                 ${dKey ? getDiffFaceSvg(dKey, 24) : ''}
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(lvl.title)}</span>
+                ${badge}
               </span>
               <span style="font-size:12px;color:#fde047;flex-shrink:0;">♥ ${lvl.likes}</span>
             </div>
@@ -3550,19 +6658,32 @@
             <div class="level-actions">
               <button type="button" data-act="play" class="btn btn-primary btn-sm" style="flex:1;">▶ 플레이</button>
               <button type="button" data-act="like" class="btn ${liked ? 'btn-orange' : 'btn-dark'} btn-sm">${liked ? '좋아요됨' : '좋아요'}</button>
+              ${!isCloud && !isSeed ? '<button type="button" data-act="upload" class="btn btn-orange btn-sm">☁ 올리기</button>' : ''}
+              ${isMineCloud ? '<button type="button" data-act="del" class="btn btn-danger btn-sm">삭제</button>' : ''}
               <button type="button" data-act="code" class="btn btn-blue btn-sm">코드</button>
             </div>
           `;
           card.querySelector('[data-act="play"]').onclick = () => startPlay(lvl, false);
           card.querySelector('[data-act="like"]').onclick = () => {
+            if (isCloud) {
+              sendCloudMsg({ type: 'GD_CLOUD_LIKE', levelId: lvl.id });
+            }
             store.likesByUser[store.currentUser] = store.likesByUser[store.currentUser] || [];
             const arr = store.likesByUser[store.currentUser];
             const i = arr.indexOf(lvl.id);
-            if (i >= 0) { arr.splice(i, 1); lvl.likes = Math.max(0, lvl.likes - 1); }
-            else { arr.push(lvl.id); lvl.likes += 1; }
+            if (i >= 0) { arr.splice(i, 1); if (!isCloud) lvl.likes = Math.max(0, lvl.likes - 1); }
+            else { arr.push(lvl.id); if (!isCloud) lvl.likes += 1; }
             saveStore();
             renderCommunityList();
           };
+          const upBtn = card.querySelector('[data-act="upload"]');
+          if (upBtn) {
+            upBtn.onclick = () => sendCloudMsg({ type: 'GD_CLOUD_PUBLISH', level: lvl });
+          }
+          const delBtn = card.querySelector('[data-act="del"]');
+          if (delBtn) {
+            delBtn.onclick = () => sendCloudMsg({ type: 'GD_CLOUD_DELETE', levelId: lvl.id });
+          }
           card.querySelector('[data-act="code"]').onclick = () => {
             const code = encodeMapCode(lvl);
             navigator.clipboard?.writeText(code).then(() => showToast('맵 코드가 클립보드에 복사되었습니다!')).catch(() => showToast('코드를 복사할 수 없습니다.'));
@@ -3604,7 +6725,7 @@
         const s = document.getElementById('gdEntrySub');
         const dm = lvl.diff && DIFF_META[lvl.diff] ? DIFF_META[lvl.diff].label : 'USER LEVEL';
         t.textContent = lvl.title;
-        s.textContent = `${dm} · ${getTrackLabel(lvl.beat)} · ATTEMPT 1`;
+        s.textContent = `${dm} · ${getEffectiveMusicLabel(lvl.beat)} · ATTEMPT 1`;
         b.classList.remove('hidden');
         clearTimeout(showEntryBanner._t);
         showEntryBanner._t = setTimeout(() => b.classList.add('hidden'), 1200);
@@ -3617,7 +6738,8 @@
         activeLevel = lvl;
         if (!fromEditor && typeof lvl.plays === 'number') {
           lvl.plays += 1;
-          saveStore();
+          if (lvl.isCloud) sendCloudMsg({ type: 'GD_CLOUD_COUNTER', levelId: lvl.id, field: 'plays' });
+          else saveStore();
         }
         initRun(lvl, 1);
         run.flash = 0.85;
@@ -3814,10 +6936,251 @@
         audio.unlock();
         store.muted = !store.muted;
         saveStore();
+        syncCustomAudioPlayback(appState === 'playing' && !(run && run.dead) || musicModalPreviewMode === 'custom' || (editorPreviewing && isCustomMusicActive()));
         refreshAccountBar();
       }
       document.getElementById('globalMuteBtn').onclick = toggleMute;
       document.getElementById('hudMuteBtn').onclick = toggleMute;
+
+      // Music Settings Modal events
+      document.getElementById('globalMusicBtn').onclick = openMusicModal;
+      document.getElementById('pauseMusicBtn').onclick = openMusicModal;
+      document.getElementById('edCustomMusicBtn').onclick = openMusicModal;
+      document.getElementById('closeMusicModalBtn').onclick = closeMusicModal;
+      document.getElementById('closeMusicModalTopBtn').onclick = closeMusicModal;
+      document.getElementById('musicModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeMusicModal();
+      });
+
+      document.querySelectorAll('.music-mode-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const mode = btn.dataset.musicMode;
+          musicModalTab = mode;
+          if (mode === 'default') {
+            stopModalMusicPreview();
+            store.musicMode = 'default';
+            saveStore();
+            audio.reset();
+            showToast('맵 기본 음악으로 전환되었습니다.');
+          } else if (mode === 'track') {
+            if (musicModalPreviewMode === 'custom') stopModalMusicPreview();
+            store.musicMode = 'track';
+            store.musicTrack = clampBeatIdx(store.musicTrack);
+            saveStore();
+            audio.reset();
+          } else if (mode === 'custom') {
+            if (customAudioUrl) {
+              store.musicMode = 'custom';
+              saveStore();
+              showToast(`내 노래 적용: ${shortFileName(customAudioName, 20)}`);
+            }
+          }
+          renderMusicModal();
+        };
+      });
+
+      document.getElementById('musicVolSlider').addEventListener('input', (e) => {
+        const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        store.musicVolume = Math.round(pct / 5) / 20;
+        saveStore();
+        document.getElementById('musicVolLabel').textContent = `${pct}%`;
+        customAudioEl.volume = store.muted ? 0 : getMusicVolume();
+      });
+
+      document.getElementById('musicFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        audio.unlock();
+        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = URL.createObjectURL(file);
+        customAudioName = file.name || 'custom-song';
+        customAudioEl.src = customAudioUrl;
+        customAudioEl.load();
+        store.musicMode = 'custom';
+        musicModalTab = 'custom';
+        saveStore();
+        musicModalPreviewMode = 'custom';
+        syncCustomAudioPlayback(true, 0);
+        renderMusicModal();
+        showToast(`내 노래 불러옴: ${shortFileName(customAudioName, 22)}`);
+        e.target.value = '';
+      });
+
+      document.getElementById('musicCustomPreviewBtn').onclick = () => {
+        audio.unlock();
+        if (!customAudioUrl) return;
+        if (musicModalPreviewMode === 'custom') {
+          stopModalMusicPreview();
+        } else {
+          musicModalPreviewMode = 'custom';
+          syncCustomAudioPlayback(true, 0);
+        }
+        renderMusicModal();
+      };
+
+      document.getElementById('musicFileClearBtn').onclick = () => {
+        stopModalMusicPreview();
+        customAudioEl.pause();
+        customAudioEl.removeAttribute('src');
+        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = null;
+        customAudioName = '';
+        if (store.musicMode === 'custom') {
+          store.musicMode = 'default';
+          saveStore();
+        }
+        renderMusicModal();
+        showToast('불러온 노래 파일을 제거했습니다.');
+      };
+
+      // Sensitivity controls (topbar slider, pause slider, preset buttons)
+      document.getElementById('sensSliderTop').addEventListener('input', (e) => setSensitivity(e.target.value));
+      document.getElementById('sensSliderPause').addEventListener('input', (e) => setSensitivity(e.target.value));
+      document.querySelectorAll('.sens-preset-btn').forEach((btn) => {
+        btn.onclick = () => {
+          setSensitivity(btn.dataset.sens);
+          showToast(`조작 감도: ${getSensitivity().toFixed(1)}x`);
+        };
+      });
+      syncSensitivityUI();
+      syncMusicButtonsUI();
+
+      // Viral modal events: Duel / Ghost Challenge, Skin Customizer, PNG Share Card
+      document.getElementById('globalDuelBtn').onclick = openDuelModal;
+      document.getElementById('pauseDuelBtn').onclick = openDuelModal;
+      document.getElementById('closeDuelModalBtn').onclick = closeDuelModal;
+      document.getElementById('closeDuelModalTopBtn').onclick = closeDuelModal;
+      document.getElementById('duelModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeDuelModal();
+      });
+      document.getElementById('onlineSignInBtn').onclick = () => sendCloudMsg({ type: 'GD_CLOUD_SIGNIN' });
+      document.getElementById('inviteAcceptBtn').onclick = () => {
+        const invId = document.getElementById('invitePopup').dataset.inviteId;
+        if (!invId) return;
+        sendCloudMsg({ type: 'GD_CLOUD_INVITE_ACCEPT', inviteId: invId });
+      };
+      document.getElementById('inviteDeclineBtn').onclick = () => {
+        const invId = document.getElementById('invitePopup').dataset.inviteId;
+        if (!invId) return;
+        sendCloudMsg({ type: 'GD_CLOUD_INVITE_DECLINE', inviteId: invId });
+      };
+      document.getElementById('outgoingInviteCancelBtn').onclick = () => {
+        const invId = document.getElementById('outgoingInviteBar').dataset.inviteId;
+        if (!invId) return;
+        sendCloudMsg({ type: 'GD_CLOUD_INVITE_CANCEL', inviteId: invId });
+      };
+      document.querySelectorAll('.duel-mode-btn').forEach((btn) => {
+        btn.onclick = () => {
+          store.rivalMode = btn.dataset.rival;
+          saveStore();
+          if (run && appState === 'paused') run.rival = getRivalGhostForLevel(activeLevel);
+          renderDuelModal();
+          showToast(`라이벌 설정: ${btn.textContent}`);
+        };
+      });
+      document.getElementById('duelMakeCodeBtn').onclick = () => {
+        const lid = document.getElementById('duelStageSelect').value;
+        try {
+          const code = encodeDuelCode(lid);
+          document.getElementById('duelOutCode').value = code;
+          navigator.clipboard?.writeText(code).then(() => showToast('도전장 코드 복사 완료! 친구에게 보내세요!')).catch(() => showToast('아래 코드를 복사해서 공유하세요!'));
+        } catch (err) {
+          showToast('먼저 해당 스테이지를 1번 이상 플레이해 기록을 만드세요!');
+        }
+      };
+      document.getElementById('duelAcceptCodeBtn').onclick = () => {
+        try {
+          const ch = decodeDuelCode(document.getElementById('duelInCode').value);
+          const lvl = findLevelById(ch.levelId);
+          if (!lvl) { showToast('해당 스테이지를 찾을 수 없습니다.'); return; }
+          friendChallenge = ch;
+          store.rivalMode = 'friend';
+          saveStore();
+          closeDuelModal();
+          startPlay(lvl, false);
+          showToast(`⚔ ${ch.nick}(${ch.pct}%) 고스트와 대결 시작!`);
+        } catch (err) {
+          showToast('올바른 GDG:... 도전장 코드가 아닙니다.');
+        }
+      };
+
+      document.getElementById('globalSkinBtn').onclick = openSkinModal;
+      document.getElementById('pauseSkinBtn').onclick = openSkinModal;
+      document.getElementById('closeSkinModalBtn').onclick = closeSkinModal;
+      document.getElementById('closeSkinModalTopBtn').onclick = closeSkinModal;
+      document.getElementById('skinModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeSkinModal();
+      });
+
+      function buildCurrentCardOpts(cleared, duelText) {
+        const totalCoins = activeLevel ? activeLevel.objects.reduce((s, o) => s + (o.type === 'coin' ? 1 : 0), 0) : 0;
+        return {
+          title: activeLevel ? activeLevel.title : 'Stage',
+          pct: cleared ? 100 : (run ? run.progress : 0),
+          attempts: run ? run.attempt : 1,
+          coins: run ? run.coinsCollected : 0,
+          totalCoins,
+          closeCalls: run ? (run.closeCalls || 0) : 0,
+          maxCombo: run ? (run.maxCombo || 0) : 0,
+          cleared: !!cleared,
+          duelText: duelText || '',
+        };
+      }
+      document.getElementById('pauseShareCardBtn').onclick = () => downloadResultCardPng(buildCurrentCardOpts(false));
+      document.getElementById('vicShareCardBtn').onclick = () => downloadResultCardPng(buildCurrentCardOpts(true, document.getElementById('vicDuelResult').classList.contains('hidden') ? '' : document.getElementById('vicDuelResult').textContent));
+      document.getElementById('vicShareLinkBtn').onclick = () => copyShareLink({
+        levelId: activeLevel ? activeLevel.id : '',
+        target: 100,
+        toastText: '🔗 완주 도전 링크 복사 완료! 친구에게 도전장을 보내세요!',
+      });
+      document.getElementById('vicChallengeBtn').onclick = () => {
+        try {
+          const code = encodeDuelCode(activeLevel.id);
+          navigator.clipboard?.writeText(code).then(() => showToast('내 클리어 도전장 코드 복사 완료!')).catch(() => {
+            openDuelModal();
+            document.getElementById('duelOutCode').value = code;
+          });
+        } catch (err) {
+          showToast('도전장 코드 생성 실패: 기록이 부족합니다.');
+        }
+      };
+
+      // Rank / Daily Challenge / Shared Link UI wiring
+      document.getElementById('globalRankBtn').onclick = () => openRankModal('board');
+      document.getElementById('closeRankModalBtn').onclick = closeRankModal;
+      document.getElementById('closeRankModalTopBtn').onclick = closeRankModal;
+      document.getElementById('rankModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeRankModal();
+      });
+      document.querySelectorAll('.rank-tab-btn').forEach((btn) => {
+        btn.onclick = () => {
+          activeRankTab = btn.dataset.ranktab || 'board';
+          renderRankModal();
+        };
+      });
+      document.getElementById('menuInviteLinkBtn').onclick = () => copyShareLink({
+        levelId: OFFICIAL_LEVELS[selectedOfficialIdx]?.id || OFFICIAL_LEVELS[0].id,
+        toastText: '🔗 친구 초대 링크 복사 완료! 친구가 누르면 바로 이 맵이 열립니다!',
+      });
+      document.getElementById('rankInviteLinkBtn').onclick = () => copyShareLink({
+        daily: true,
+        toastText: '🔗 오늘의 챌린지 초대 링크 복사 완료!',
+      });
+      document.getElementById('rankUploadGhostBtn').onclick = () => {
+        closeRankModal();
+        openDuelModal();
+      };
+      document.getElementById('sharedChallengePlayBtn').onclick = () => {
+        if (!pendingSharedChallenge) return;
+        const lvl = findLevelById(pendingSharedChallenge.levelId) || OFFICIAL_LEVELS[0];
+        pendingSharedChallenge = null;
+        renderSharedChallengeBanner();
+        startPlay(lvl, false);
+      };
+      document.getElementById('sharedChallengeCloseBtn').onclick = () => {
+        pendingSharedChallenge = null;
+        renderSharedChallengeBanner();
+      };
       document.getElementById('downloadHtmlBtn').onclick = async () => {
         try {
           let htmlText = '';
@@ -3852,11 +7215,11 @@
       document.getElementById('resumeBtn').onclick = () => { setScreen('playing'); canvas.focus(); };
       document.getElementById('pauseRestartBtn').onclick = () => { initRun(activeLevel, run.attempt + 1); setScreen('playing'); canvas.focus(); };
       document.getElementById('pauseEditorBtn').onclick = openEditor;
-      document.getElementById('pauseMenuBtn').onclick = () => setScreen('menu');
+      document.getElementById('pauseMenuBtn').onclick = () => { leaveActiveMatch(); setScreen('menu'); };
 
-      document.getElementById('vicReplayBtn').onclick = () => startPlay(activeLevel, isTestingEditor);
-      document.getElementById('vicEditorBtn').onclick = openEditor;
-      document.getElementById('vicMenuBtn').onclick = () => setScreen('menu');
+      document.getElementById('vicReplayBtn').onclick = () => { leaveActiveMatch(); startPlay(activeLevel, isTestingEditor); };
+      document.getElementById('vicEditorBtn').onclick = () => { leaveActiveMatch(); openEditor(); };
+      document.getElementById('vicMenuBtn').onclick = () => { leaveActiveMatch(); setScreen('menu'); };
 
       // Editor Toolbar Events
       document.getElementById('edExitBtn').onclick = () => setScreen('menu');
@@ -3879,12 +7242,15 @@
           editorPreviewing = true;
           editorPreviewTime = 0;
           audio.reset();
+          if (isCustomMusicActive()) {
+            syncCustomAudioPlayback(true, 0);
+          }
           const btn = document.getElementById('edMusicPreviewBtn');
           btn.textContent = '■ 정지';
           btn.setAttribute('aria-pressed', 'true');
           btn.classList.remove('btn-blue');
           btn.classList.add('btn-orange');
-          showToast(`미리듣기: ${getTrackLabel(editorDraft.beat)}`);
+          showToast(`미리듣기: ${getEffectiveMusicLabel(editorDraft.beat)}`);
         }
       };
       document.getElementById('edLenMinusBtn').onclick = () => setEditorLength((editorDraft.length || 120) - 20);
@@ -3929,7 +7295,38 @@
         const code = encodeMapCode(published);
         document.getElementById('publishCodeText').value = code;
         document.getElementById('publishCodeArea').classList.remove('hidden');
-        showToast('커뮤니티 맵 게시판에 게시되었습니다!');
+        if (store.currentUser) {
+          const u = getUserData(store.currentUser);
+          ensureUserMeta(u).mapsPublished += 1;
+          checkAchievements(u);
+        }
+        if (sendCloudMsg({ type: 'GD_CLOUD_PUBLISH', level: published })) {
+          showToast('클라우드에 게시 중... 완료되면 친구 기기에도 바로 표시됩니다!');
+        } else {
+          showToast('커뮤니티 맵 게시판에 게시되었습니다!');
+        }
+      };
+      document.getElementById('cloudAuthBtn').onclick = () => {
+        if (cloudAuthUser) sendCloudMsg({ type: 'GD_CLOUD_SIGNOUT' });
+        else sendCloudMsg({ type: 'GD_CLOUD_SIGNIN' });
+      };
+      document.getElementById('cloudUploadLegacyBtn').onclick = () => {
+        const list = getLocalOnlyUserMaps();
+        if (!list.length) { showToast('올릴 로컬 전용 맵이 없습니다.'); return; }
+        sendCloudMsg({ type: 'GD_CLOUD_UPLOAD_LEGACY', levels: list });
+      };
+      document.getElementById('duelUploadCloudBtn').onclick = () => {
+        const lid = document.getElementById('duelStageSelect').value;
+        const g = store.ghosts && store.ghosts[lid];
+        const lvl = findLevelById(lid);
+        if (!g || !Array.isArray(g.pts) || g.pts.length < 2) {
+          showToast('먼저 해당 스테이지를 플레이해 기록을 만드세요!');
+          return;
+        }
+        sendCloudMsg({
+          type: 'GD_CLOUD_DUEL_SAVE',
+          duel: { levelId: lid, levelTitle: lvl ? lvl.title : lid, nick: g.nick || store.currentUser || '플레이어', pct: g.pct, time: g.time, pts: g.pts },
+        });
       };
       document.getElementById('copyCodeBtn').onclick = () => {
         const code = document.getElementById('publishCodeText').value;
@@ -3964,7 +7361,9 @@
           editorDragMode = (e.button === 2 || editorTool === 'erase') ? 'erase' : 'place';
           applyEditorTool(cell, editorDragMode === 'erase');
         } else if (appState === 'playing' && e.button === 0) {
-          input.held = true; input.pressBuf = 0.13; input.jumpBuf = 0.13;
+          const buf = getInputBuffer();
+          input.held = true; input.pressBuf = buf; input.jumpBuf = buf;
+          recordClickCps();
         }
       });
       canvas.addEventListener('pointermove', (e) => {
@@ -3986,8 +7385,18 @@
       canvas.addEventListener('contextmenu', (e) => { if (appState === 'editor') e.preventDefault(); });
 
       window.addEventListener('keydown', (e) => {
+        if (rankModalOpen && e.code === 'Escape') { e.preventDefault(); closeRankModal(); return; }
+        if (duelModalOpen && e.code === 'Escape') { e.preventDefault(); closeDuelModal(); return; }
+        if (skinModalOpen && e.code === 'Escape') { e.preventDefault(); closeSkinModal(); return; }
+        if (musicModalOpen && e.code === 'Escape') {
+          e.preventDefault();
+          closeMusicModal();
+          return;
+        }
         if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
         if (['Space', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'].includes(e.code)) e.preventDefault();
+
+        if (musicModalOpen || duelModalOpen || skinModalOpen || rankModalOpen) return;
 
         if (appState === 'editor') {
           editorKeys.add(e.code);
@@ -3997,7 +7406,11 @@
 
         if (appState === 'playing') {
           if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-            if (!e.repeat) { audio.unlock(); input.held = true; input.pressBuf = 0.13; input.jumpBuf = 0.13; }
+            if (!e.repeat) {
+              const buf = getInputBuffer();
+              audio.unlock(); input.held = true; input.pressBuf = buf; input.jumpBuf = buf;
+              recordClickCps();
+            }
           } else if (e.code === 'KeyP' || e.code === 'Escape') {
             document.getElementById('hudPauseBtn').click();
           } else if (e.code === 'KeyR') {
@@ -4057,12 +7470,42 @@
           if (trail[i].life <= 0) trail.splice(i, 1);
         }
 
+        // Song settings modal live preview (works on menu, pause, and editor)
+        if (musicModalOpen && musicModalPreviewMode === 'track') {
+          musicModalPreviewTime += dt;
+          audio.updateMusic(musicModalPreviewTime, musicModalPreviewIdx, true, dt);
+        }
+
         if (appState === 'login' || appState === 'menu') {
-          // Live scrolling backdrop demo
-          run.camX += 6.2 * dt;
-          if (run.camX > OFFICIAL_LEVELS[0].length - 40) run.camX = 0;
-          run.actors[0].x = run.camX;
-          run.actors[0].y = 0;
+          // Lively smart-bot background demo that actually jumps over obstacles & leaves a trail!
+          if (!window.__gdDemoBotPts) {
+            window.__gdDemoBotPts = buildBotPath(OFFICIAL_LEVELS[0], { id: 'menu_demo', speedRatio: 0.92, maxPct: 96 });
+            window.__gdDemoTime = 0;
+          }
+          window.__gdDemoTime = (window.__gdDemoTime || 0) + dt;
+          const dPts = window.__gdDemoBotPts;
+          const dDur = Math.max(2, (dPts.length - 1) * 0.05);
+          if (window.__gdDemoTime >= dDur) {
+            window.__gdDemoTime = 0;
+            trail.length = 0;
+          }
+          const dIdxF = window.__gdDemoTime / 0.05;
+          const d0 = Math.min(dPts.length - 1, Math.floor(dIdxF));
+          const d1 = Math.min(dPts.length - 1, d0 + 1);
+          const da = Math.max(0, Math.min(1, dIdxF - d0));
+          const dx = dPts[d0][0] + (dPts[d1][0] - dPts[d0][0]) * da;
+          const dy = dPts[d0][1] + (dPts[d1][1] - dPts[d0][1]) * da;
+          run.camX = dx;
+          run.actors[0].x = dx;
+          run.actors[0].y = dy;
+          run.actors[0].mode = MODE_LIST[dPts[d0][2]] || 'cube';
+          run.actors[0].gravDir = dPts[d0][3] === -1 ? -1 : 1;
+          run.actors[0].rot = dy > 0.06 ? dx * 1.45 : 0;
+          trailTimer += dt;
+          if (trailTimer >= 0.03) {
+            trailTimer = 0;
+            trail.push({ actorIdx: 0, x: dx + 0.5, y: dy + 0.5, life: 0.85, color: getTrailColor(0, '#7dff00', 0.85, window.__gdDemoTime), wave: run.actors[0].mode === 'wave' });
+          }
           renderScene(OFFICIAL_LEVELS[0], false);
         } else if (appState === 'editor') {
           let move = 0;
@@ -4074,7 +7517,12 @@
           }
           if (editorPreviewing) {
             editorPreviewTime += dt;
-            audio.updateMusic(editorPreviewTime, editorDraft.beat || 0, true, dt);
+            if (isCustomMusicActive()) {
+              audio.pulse = Math.max(0, 0.5 + 0.5 * Math.cos(editorPreviewTime * Math.PI * 2 * (128 / 60)));
+              syncCustomAudioPlayback(true);
+            } else {
+              audio.updateMusic(editorPreviewTime, getEffectiveBeatIdx(editorDraft.beat || 0), true, dt);
+            }
           }
           renderScene(editorDraft, true);
         } else if (appState === 'playing') {
@@ -4083,7 +7531,34 @@
           run.camZoom = (run.camZoom || 1.0) + ((run.targetZoom || 1.0) - (run.camZoom || 1.0)) * Math.min(1, dt * 6);
           if (run.entryTimer > 0) run.entryTimer = Math.max(0, run.entryTimer - dt);
 
+          // Smoothly interpolate live opponent position
+          if (liveOpponentState) {
+            liveOpponentState.renderX += (liveOpponentState.x - liveOpponentState.renderX) * Math.min(1, dt * 10);
+            liveOpponentState.renderY += (liveOpponentState.y - liveOpponentState.renderY) * Math.min(1, dt * 10);
+          }
+
+          // Synchronized 3-2-1 countdown for live 1:1 matches
+          const cdOverlay = document.getElementById('matchCountdownOverlay');
+          const matchWaitMs = activeMatch && activeMatch.startAtMs ? (activeMatch.startAtMs - Date.now()) : 0;
+          if (activeMatch && matchWaitMs > 0) {
+            if (cdOverlay) {
+              const myUid = cloudAuthUser && cloudAuthUser.uid;
+              const opNick = activeMatch.hostUid === myUid ? activeMatch.guestNick : activeMatch.hostNick;
+              cdOverlay.classList.remove('hidden');
+              document.getElementById('matchCountdownNum').textContent = String(Math.ceil(matchWaitMs / 1000));
+              document.getElementById('matchCountdownSub').textContent = `⚔ VS ${opNick} · ${activeLevel.title}`;
+            }
+            if (isCustomMusicActive()) syncCustomAudioPlayback(false);
+            renderScene(activeLevel, false);
+            requestAnimationFrame(frame);
+            return;
+          } else if (cdOverlay && !cdOverlay.classList.contains('hidden')) {
+            cdOverlay.classList.add('hidden');
+            spawnPopText(run.actors[0].x + 0.5, run.actors[0].y + 2.0, 'GO!', '#7dff00', 1.6);
+          }
+
           if (run.dead) {
+            if (isCustomMusicActive()) syncCustomAudioPlayback(false);
             if (run.hitstop > 0) run.hitstop -= dt;
             else {
               run.deadTimer += dt;
@@ -4119,20 +7594,54 @@
             run.progress = Math.max(0, Math.min(100, (lead.x / activeLevel.length) * 100));
             if (run.progress > run.bestInRun) run.bestInRun = run.progress;
 
-            // Trail
+            // NEW BEST! flash + burst
+            if (!run.newBestFired && run.progress > run.prevBestPct) {
+              run.newBestFired = true;
+              audio.sfxCheckpoint();
+              spawnBurst(lead.x + 0.5, lead.y + 0.8, '#facc15', 22, 11);
+              spawnPopText(lead.x + 0.5, lead.y + 1.9, 'NEW BEST!', '#fde047', 1.45);
+            }
+
+            // Combo decay + popup decay
+            if (run.comboTimer > 0) {
+              run.comboTimer -= dt;
+              if (run.comboTimer <= 0) run.combo = 0;
+            }
+            for (let i = popTexts.length - 1; i >= 0; i--) {
+              popTexts[i].life += dt;
+              if (popTexts[i].life >= popTexts[i].maxLife) popTexts.splice(i, 1);
+            }
+
+            // Sample player ghost every 0.15s
+            run.ghostSampleTimer = (run.ghostSampleTimer || 0) + dt;
+            if (run.ghostSampleTimer >= 0.15 && run.ghostPts.length < 380) {
+              run.ghostSampleTimer = 0;
+              run.ghostPts.push([lead.x, lead.y, Math.max(0, MODE_LIST.indexOf(lead.mode)), lead.gravDir]);
+            }
+
+            // Trail (uses player skin trail effect!)
             trailTimer += dt;
             if (trailTimer >= 0.015) {
               trailTimer = 0;
               run.actors.forEach((a, idx) => {
-                trail.push({ actorIdx: idx, x: a.x + a.size() * 0.5, y: a.y + a.size() * 0.5, life: 1, color: MODES[a.mode].color, wave: a.mode === 'wave' });
+                const tc = getTrailColor(idx, MODES[a.mode].color, 1, run.elapsed);
+                trail.push({ actorIdx: idx, x: a.x + a.size() * 0.5, y: a.y + a.size() * 0.5, life: 1, color: tc, wave: a.mode === 'wave' });
               });
             }
 
             // Music
-            audio.updateMusic(run.elapsed, activeLevel.beat || 0, true, dt);
+            if (isCustomMusicActive()) {
+              audio.pulse = Math.max(0, 0.45 + 0.45 * Math.cos(run.elapsed * Math.PI * 2 * (128 / 60)));
+              syncCustomAudioPlayback(true);
+            } else {
+              audio.updateMusic(run.elapsed, getEffectiveBeatIdx(activeLevel.beat || 0), true, dt);
+            }
 
-            // HUD updates
+            // HUD updates + dual live race pins on progress bar
             document.getElementById('hudBarFill').style.transform = `scaleX(${(run.progress / 100).toFixed(4)})`;
+            const selfPin = document.getElementById('hudSelfMarker');
+            if (selfPin) selfPin.style.left = `${Math.max(0, Math.min(100, run.progress)).toFixed(2)}%`;
+            const rivalPin = document.getElementById('hudRivalMarker');
             document.getElementById('hudPct').textContent = `${Math.floor(run.progress)}%`;
             document.getElementById('hudAttempt').textContent = `시도 ${run.attempt}`;
             const mInfo = MODES[lead.mode];
@@ -4144,29 +7653,134 @@
               coinEl.classList.toggle('hidden', totalCoins === 0);
               if (totalCoins > 0) coinEl.textContent = `★ ${run.coinsCollected}/${totalCoins}`;
             }
+
+            // Live Duel gap badge + rival progress pin
+            const duelEl = document.getElementById('hudDuelLabel');
+            if (duelEl) {
+              if (run.rival) {
+                const rp = sampleRivalPose(run.rival, run.elapsed, activeLevel);
+                const gap = rp ? Math.round(lead.x - rp.x) : 0;
+                const rPct = rp ? Math.max(0, Math.min(100, (rp.x / activeLevel.length) * 100)) : 0;
+                if (rivalPin) {
+                  rivalPin.classList.remove('hidden');
+                  rivalPin.style.left = `${rPct.toFixed(2)}%`;
+                  rivalPin.style.background = (rp && rp.color) || run.rival.color || '#fb923c';
+                }
+                duelEl.classList.remove('hidden');
+                duelEl.textContent = gap >= 0 ? `VS +${gap}m ▲` : `VS ${gap}m ▼`;
+                duelEl.style.borderColor = gap >= 0 ? '#7dff00' : '#fb7185';
+                duelEl.style.color = gap >= 0 ? '#ecfccb' : '#fecdd3';
+              } else {
+                duelEl.classList.add('hidden');
+                if (rivalPin) rivalPin.classList.add('hidden');
+              }
+            }
+            const comboEl = document.getElementById('hudComboLabel');
+            if (comboEl) {
+              comboEl.classList.toggle('hidden', run.combo < 1);
+              if (run.combo >= 1) comboEl.textContent = `CLOSE x${run.combo}`;
+            }
+            const cpsEl = document.getElementById('hudCpsLabel');
+            if (cpsEl) cpsEl.textContent = `CPS ${getCurrentCps()}`;
+
             const flags = [];
             if (lead.mini) flags.push('MINI');
             if (run.mirror) flags.push('MIRROR');
             if (run.dual) flags.push('DUAL');
             if (run.speedMult !== 1) flags.push(`${run.speedMult}x`);
             if (run.checkpoint) flags.push('CP');
+            const curSens = getSensitivity();
+            if (Math.abs(curSens - 1.0) >= 0.05) flags.push(`감도 ${curSens.toFixed(1)}x`);
+            if (isCustomMusicActive()) flags.push(`♪ ${shortFileName(customAudioName, 12)}`);
+            else if (store.musicMode === 'track') flags.push(`♪ #${clampBeatIdx(store.musicTrack) + 1}`);
             document.getElementById('hudFlagsLabel').textContent = flags.join(' · ');
+
+            // Stream live pose during real-time 1:1 duel (throttled in App.tsx ~4 Hz)
+            if (activeMatch && cloudAuthUser) {
+              run.liveSyncTimer = (run.liveSyncTimer || 0) + dt;
+              if (run.liveSyncTimer >= 0.25) {
+                run.liveSyncTimer = 0;
+                sendCloudMsg({
+                  type: 'GD_CLOUD_MATCH_STATE',
+                  state: {
+                    nick: store.currentUser || cloudAuthUser.displayName || '플레이어',
+                    x: lead.x, y: lead.y,
+                    mode: Math.max(0, MODE_LIST.indexOf(lead.mode)),
+                    gravDir: lead.gravDir,
+                    pct: run.progress,
+                    dead: false,
+                    finished: false,
+                    finishTime: 0,
+                    color: (store.skin && store.skin.color) || '#7dff00',
+                  },
+                });
+              }
+            }
 
             // Victory check
             if (lead.x >= activeLevel.length) {
               audio.sfxWin();
+              saveBestGhost(activeLevel.id, 100, run.elapsed, run.ghostPts);
+              if (activeMatch && cloudAuthUser && lastMatchFinishReported !== activeMatch.id) {
+                lastMatchFinishReported = activeMatch.id;
+                sendCloudMsg({
+                  type: 'GD_CLOUD_MATCH_STATE',
+                  force: true,
+                  state: {
+                    nick: store.currentUser || cloudAuthUser.displayName || '플레이어',
+                    x: lead.x, y: lead.y,
+                    mode: Math.max(0, MODE_LIST.indexOf(lead.mode)),
+                    gravDir: lead.gravDir,
+                    pct: 100,
+                    dead: false,
+                    finished: true,
+                    finishTime: run.elapsed,
+                    color: (store.skin && store.skin.color) || '#7dff00',
+                  },
+                });
+                if (activeMatch.status !== 'finished' && !activeMatch.winnerUid) {
+                  sendCloudMsg({ type: 'GD_CLOUD_MATCH_FINISH', matchId: activeMatch.id, winnerUid: cloudAuthUser.uid });
+                }
+              }
               if (!isTestingEditor && typeof activeLevel.clears === 'number') {
                 activeLevel.clears += 1;
+                if (activeLevel.isCloud) sendCloudMsg({ type: 'GD_CLOUD_COUNTER', levelId: activeLevel.id, field: 'clears' });
               }
               if (store.currentUser) {
                 const u = getUserData(store.currentUser);
                 u.bestPct = 100;
                 u.levelBest[activeLevel.id] = 100;
                 u.totalAttempts += 1;
+                const wonLive = !!(activeMatch && cloudAuthUser && (!activeMatch.winnerUid || activeMatch.winnerUid === cloudAuthUser.uid));
+                const rpVic = (!activeMatch && run.rival) ? sampleRivalPose(run.rival, run.elapsed, activeLevel) : null;
+                const wonBot = !!(!activeMatch && run.rival && (!rpVic || lead.x >= rpVic.x));
+                const botKind = (run.rival && !activeMatch && store.rivalMode && store.rivalMode.startsWith('bot_')) ? store.rivalMode : '';
+                recordRunStats(activeLevel, 100, true, run.closeCalls || 0, run.maxCombo || 0, run.coinsCollected || 0, wonLive, wonBot ? botKind : '');
               }
               saveStore();
+              refreshAccountBar();
+              const vicBadge = document.getElementById('vicDuelResult');
+              if (vicBadge) {
+                if (run.rival) {
+                  if (activeMatch && cloudAuthUser) {
+                    const opNick = activeMatch.hostUid === cloudAuthUser.uid ? activeMatch.guestNick : activeMatch.hostNick;
+                    const won = !activeMatch.winnerUid || activeMatch.winnerUid === cloudAuthUser.uid;
+                    vicBadge.classList.remove('hidden');
+                    vicBadge.classList.toggle('lose', !won);
+                    vicBadge.textContent = won ? `🏆 ${opNick}님 상대 실시간 승리!` : `⚔ ${opNick}님이 먼저 완주`;
+                  } else {
+                    const rp = sampleRivalPose(run.rival, run.elapsed, activeLevel);
+                    const won = !rp || lead.x >= rp.x;
+                    vicBadge.classList.remove('hidden');
+                    vicBadge.classList.toggle('lose', !won);
+                    vicBadge.textContent = won ? `⚔ ${run.rival.nick} 상대 승리!` : `⚔ ${run.rival.nick} 상대 아쉽게 패배`;
+                  }
+                } else {
+                  vicBadge.classList.add('hidden');
+                }
+              }
               document.getElementById('victoryTitle').textContent = `${activeLevel.title} 클리어!`;
-              document.getElementById('victoryStats').textContent = `시도 ${run.attempt} · 클리어 타임 ${run.elapsed.toFixed(1)}s`;
+              document.getElementById('victoryStats').textContent = `시도 ${run.attempt} · 타임 ${run.elapsed.toFixed(1)}s · 아슬아슬 ${run.closeCalls}회 (최대 x${run.maxCombo})`;
               setScreen('victory');
             }
           }
@@ -4179,6 +7793,7 @@
       }
 
       // Boot: skip login if already saved nickname
+      sendCloudMsg({ type: 'GD_CLOUD_READY' });
       if (store.currentUser) {
         setScreen('menu');
       } else {

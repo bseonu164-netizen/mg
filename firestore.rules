@@ -1,0 +1,467 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidTheme(theme) {
+      return theme in ['cobalt', 'crimson', 'violet', 'emerald', 'amber', 'abyss'];
+    }
+
+    function isValidCommunityLevel(data) {
+      return data.keys().hasAll([
+          'title', 'author', 'authorUid', 'theme', 'beat', 'length',
+          'objects', 'likes', 'plays', 'clears', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'author', 'authorUid', 'theme', 'beat', 'length',
+          'desc', 'objects', 'likes', 'plays', 'clears', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 32
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 20
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.theme is string && isValidTheme(data.theme)
+        && data.beat is int && data.beat >= 0 && data.beat <= 9
+        && data.length is number && data.length >= 60 && data.length <= 800
+        && (!('desc' in data) || (data.desc is string && data.desc.size() <= 120))
+        && data.objects is list && data.objects.size() <= 1500
+        && (data.objects.size() == 0 || data.objects[0] is map)
+        && data.likes is int && data.likes >= 0
+        && data.plays is int && data.plays >= 0
+        && data.clears is int && data.clears >= 0
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLevelLike(data) {
+      return data.keys().hasAll(['userId', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'createdAt'])
+        && data.userId is string && isValidId(data.userId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPublicDuel(data) {
+      return data.keys().hasAll([
+          'levelId', 'levelTitle', 'authorNick', 'authorUid',
+          'pct', 'time', 'pts', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'levelId', 'levelTitle', 'authorNick', 'authorUid',
+          'pct', 'time', 'pts', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.levelId is string && isValidId(data.levelId)
+        && data.levelTitle is string && data.levelTitle.size() >= 1 && data.levelTitle.size() <= 32
+        && data.authorNick is string && data.authorNick.size() >= 1 && data.authorNick.size() <= 20
+        && data.authorUid is string && isValidId(data.authorUid)
+        && data.pct is int && data.pct >= 0 && data.pct <= 100
+        && data.time is number && data.time >= 0 && data.time <= 600
+        && data.pts is list && data.pts.size() >= 2 && data.pts.size() <= 360
+        && data.pts[0] is map
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Public Community Levels (PII-free) ----
+    match /communityLevels/{levelId} {
+      allow get: if isValidId(levelId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(levelId)
+        && isValidCommunityLevel(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().isPublic == true
+        && incoming().likes == 0
+        && incoming().plays == 0
+        && incoming().clears == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(levelId)
+        && isValidCommunityLevel(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner edits level metadata/layout
+          (
+            existing().authorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'author', 'theme', 'beat', 'length', 'desc', 'objects', 'isPublic', 'updatedAt'
+            ])
+          )
+          // Action 2: Atomic like increment paired with /likes/{uid} create
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt'])
+            && incoming().likes == existing().likes + 1
+            && !exists(/databases/$(database)/documents/communityLevels/$(levelId)/likes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/communityLevels/$(levelId)/likes/$(request.auth.uid))
+          )
+          // Action 3: Atomic like decrement paired with /likes/{uid} delete
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt'])
+            && incoming().likes == existing().likes - 1
+            && incoming().likes >= 0
+            && exists(/databases/$(database)/documents/communityLevels/$(levelId)/likes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/communityLevels/$(levelId)/likes/$(request.auth.uid))
+          )
+          // Action 4: Increment play counter by 1
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['plays', 'updatedAt'])
+            && incoming().plays == existing().plays + 1
+          )
+          // Action 5: Increment clear counter by 1
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['clears', 'updatedAt'])
+            && incoming().clears == existing().clears + 1
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(levelId)
+        && existing().authorUid == request.auth.uid;
+
+      // Per-user like subcollection (Master Gate + Atomicity)
+      match /likes/{userId} {
+        allow get: if isSignedIn()
+          && isValidId(levelId)
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/communityLevels/$(levelId));
+
+        allow create: if isVerifiedUser()
+          && isValidId(levelId)
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && isValidLevelLike(incoming())
+          && incoming().userId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/communityLevels/$(levelId))
+          && getAfter(/databases/$(database)/documents/communityLevels/$(levelId)).data.likes
+            == get(/databases/$(database)/documents/communityLevels/$(levelId)).data.likes + 1;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(levelId)
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/communityLevels/$(levelId))
+          && getAfter(/databases/$(database)/documents/communityLevels/$(levelId)).data.likes
+            == get(/databases/$(database)/documents/communityLevels/$(levelId)).data.likes - 1;
+      }
+    }
+
+    // ---- Public Ghost Duels (PII-free) ----
+    match /duels/{duelId} {
+      allow get: if isValidId(duelId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(duelId)
+        && isValidPublicDuel(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(duelId)
+        && isValidPublicDuel(incoming())
+        && existing().authorUid == request.auth.uid
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'levelId', 'levelTitle', 'authorNick', 'pct', 'time', 'pts', 'isPublic', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(duelId)
+        && existing().authorUid == request.auth.uid;
+    }
+
+    // ---- Online Presence Validation & Rules (PII-free) ----
+    function isValidOnlinePresence(data) {
+      return data.keys().hasAll([
+          'uid', 'nick', 'status', 'levelTitle', 'color', 'isOnline', 'lastSeenAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'nick', 'status', 'levelTitle', 'color', 'isOnline', 'lastSeenAt', 'updatedAt'
+        ])
+        && data.uid is string && isValidId(data.uid)
+        && data.nick is string && data.nick.size() >= 1 && data.nick.size() <= 20
+        && data.status is string && data.status in ['lobby', 'playing', 'duel']
+        && data.levelTitle is string && data.levelTitle.size() <= 32
+        && data.color is string && data.color.size() >= 1 && data.color.size() <= 16
+        && data.isOnline is bool
+        && data.lastSeenAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /presence/{uid} {
+      allow get: if isSignedIn() && isValidId(uid);
+      allow list: if isSignedIn() && existing().isOnline == true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidOnlinePresence(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().lastSeenAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidOnlinePresence(incoming())
+        && incoming().uid == existing().uid
+        && incoming().lastSeenAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid;
+    }
+
+    // ---- Duel Invite Validation & Rules (Sender/Recipient Scoped) ----
+    function isValidDuelInvite(data) {
+      return data.keys().hasAll([
+          'fromUid', 'fromNick', 'toUid', 'toNick', 'levelId', 'levelTitle',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fromUid', 'fromNick', 'toUid', 'toNick', 'levelId', 'levelTitle',
+          'status', 'matchId', 'createdAt', 'updatedAt'
+        ])
+        && data.fromUid is string && isValidId(data.fromUid)
+        && data.fromNick is string && data.fromNick.size() >= 1 && data.fromNick.size() <= 20
+        && data.toUid is string && isValidId(data.toUid)
+        && data.toNick is string && data.toNick.size() >= 1 && data.toNick.size() <= 20
+        && data.levelId is string && isValidId(data.levelId)
+        && data.levelTitle is string && data.levelTitle.size() >= 1 && data.levelTitle.size() <= 32
+        && data.status is string && data.status in ['pending', 'accepted', 'declined', 'cancelled']
+        && (!('matchId' in data) || (data.matchId is string && isValidId(data.matchId)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /invites/{inviteId} {
+      allow get: if isSignedIn()
+        && isValidId(inviteId)
+        && (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(inviteId)
+        && isValidDuelInvite(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().toUid != request.auth.uid
+        && incoming().status == 'pending'
+        && !('matchId' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(inviteId)
+        && isValidDuelInvite(incoming())
+        && existing().status == 'pending'
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().levelId == existing().levelId
+        && incoming().levelTitle == existing().levelTitle
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Recipient accepts and links a created match room
+          (
+            existing().toUid == request.auth.uid
+            && incoming().status == 'accepted'
+            && ('matchId' in incoming())
+            && isValidId(incoming().matchId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'matchId', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/matches/$(incoming().matchId))
+          )
+          // Action 2: Recipient declines
+          || (
+            existing().toUid == request.auth.uid
+            && incoming().status == 'declined'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          // Action 3: Sender cancels pending invite
+          || (
+            existing().fromUid == request.auth.uid
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(inviteId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+    }
+
+    // ---- Live 1:1 Match Validation & Rules (Participant Scoped) ----
+    function isValidLiveMatch(data) {
+      return data.keys().hasAll([
+          'levelId', 'levelTitle', 'hostUid', 'hostNick', 'guestUid', 'guestNick',
+          'status', 'startAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'levelId', 'levelTitle', 'hostUid', 'hostNick', 'guestUid', 'guestNick',
+          'status', 'winnerUid', 'startAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.levelId is string && isValidId(data.levelId)
+        && data.levelTitle is string && data.levelTitle.size() >= 1 && data.levelTitle.size() <= 32
+        && data.hostUid is string && isValidId(data.hostUid)
+        && data.hostNick is string && data.hostNick.size() >= 1 && data.hostNick.size() <= 20
+        && data.guestUid is string && isValidId(data.guestUid)
+        && data.guestNick is string && data.guestNick.size() >= 1 && data.guestNick.size() <= 20
+        && data.hostUid != data.guestUid
+        && data.status is string && data.status in ['countdown', 'playing', 'finished']
+        && (!('winnerUid' in data) || (data.winnerUid is string && isValidId(data.winnerUid)))
+        && data.startAtMs is number && data.startAtMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isMatchParticipant(matchId) {
+      let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
+      return m.hostUid == request.auth.uid || m.guestUid == request.auth.uid;
+    }
+
+    function isValidMatchPlayerState(data) {
+      return data.keys().hasAll([
+          'uid', 'nick', 'x', 'y', 'mode', 'gravDir', 'pct', 'dead',
+          'finished', 'finishTime', 'color', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'nick', 'x', 'y', 'mode', 'gravDir', 'pct', 'dead',
+          'finished', 'finishTime', 'color', 'updatedAt'
+        ])
+        && data.uid is string && isValidId(data.uid)
+        && data.nick is string && data.nick.size() >= 1 && data.nick.size() <= 20
+        && data.x is number && data.x >= -10 && data.x <= 1000
+        && data.y is number && data.y >= -5 && data.y <= 20
+        && data.mode is int && data.mode >= 0 && data.mode <= 7
+        && data.gravDir is int && (data.gravDir == 1 || data.gravDir == -1)
+        && data.pct is number && data.pct >= 0 && data.pct <= 100
+        && data.dead is bool
+        && data.finished is bool
+        && data.finishTime is number && data.finishTime >= 0 && data.finishTime <= 600
+        && data.color is string && data.color.size() >= 1 && data.color.size() <= 16
+        && data.updatedAt is timestamp;
+    }
+
+    match /matches/{matchId} {
+      allow get: if isSignedIn()
+        && isValidId(matchId)
+        && (existing().hostUid == request.auth.uid || existing().guestUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (existing().hostUid == request.auth.uid || existing().guestUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(matchId)
+        && isValidLiveMatch(incoming())
+        && (incoming().hostUid == request.auth.uid || incoming().guestUid == request.auth.uid)
+        && incoming().status == 'countdown'
+        && !('winnerUid' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(matchId)
+        && (existing().hostUid == request.auth.uid || existing().guestUid == request.auth.uid)
+        && isValidLiveMatch(incoming())
+        && incoming().levelId == existing().levelId
+        && incoming().levelTitle == existing().levelTitle
+        && incoming().hostUid == existing().hostUid
+        && incoming().hostNick == existing().hostNick
+        && incoming().guestUid == existing().guestUid
+        && incoming().guestNick == existing().guestNick
+        && incoming().startAtMs == existing().startAtMs
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: countdown -> playing
+          (
+            existing().status == 'countdown'
+            && incoming().status == 'playing'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          // Action 2: countdown|playing -> finished
+          || (
+            existing().status != 'finished'
+            && incoming().status == 'finished'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'winnerUid', 'updatedAt'])
+            && (!('winnerUid' in incoming()) || incoming().winnerUid == existing().hostUid || incoming().winnerUid == existing().guestUid)
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(matchId)
+        && (existing().hostUid == request.auth.uid || existing().guestUid == request.auth.uid);
+
+      match /players/{uid} {
+        allow get: if isSignedIn()
+          && isValidId(matchId)
+          && isValidId(uid)
+          && exists(/databases/$(database)/documents/matches/$(matchId))
+          && isMatchParticipant(matchId);
+        allow list: if isSignedIn()
+          && isValidId(matchId)
+          && exists(/databases/$(database)/documents/matches/$(matchId))
+          && isMatchParticipant(matchId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(matchId)
+          && isValidId(uid)
+          && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/matches/$(matchId))
+          && isMatchParticipant(matchId)
+          && isValidMatchPlayerState(incoming())
+          && incoming().uid == request.auth.uid
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser()
+          && isValidId(matchId)
+          && isValidId(uid)
+          && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/matches/$(matchId))
+          && isMatchParticipant(matchId)
+          && isValidMatchPlayerState(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(matchId)
+          && isValidId(uid)
+          && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/matches/$(matchId))
+          && isMatchParticipant(matchId);
+      }
+    }
+  }
+}

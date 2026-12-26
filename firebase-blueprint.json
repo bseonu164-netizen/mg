@@ -1,0 +1,514 @@
+{
+  "entities": {
+    "CommunityLevel": {
+      "title": "CommunityLevel",
+      "description": "A user-created Geometry Dash 2.2 level shared publicly across devices.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Display title of the level."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Display nickname of the creator."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["cobalt", "crimson", "violet", "emerald", "amber", "abyss"],
+          "description": "Background color theme."
+        },
+        "beat": {
+          "type": "integer",
+          "description": "Synthesizer beat track index (0..9)."
+        },
+        "length": {
+          "type": "number",
+          "description": "Map length in grid tiles (60..800)."
+        },
+        "desc": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional short description."
+        },
+        "objects": {
+          "type": "array",
+          "description": "Bounded array of level object definitions (<= 1500 items)."
+        },
+        "likes": {
+          "type": "integer",
+          "description": "Total like count."
+        },
+        "plays": {
+          "type": "integer",
+          "description": "Total play count."
+        },
+        "clears": {
+          "type": "integer",
+          "description": "Total clear count."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the level is visible in the public community list."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "title",
+        "author",
+        "authorUid",
+        "theme",
+        "beat",
+        "length",
+        "objects",
+        "likes",
+        "plays",
+        "clears",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelLike": {
+      "title": "LevelLike",
+      "description": "Per-user like record for a community level.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who liked the level."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the like."
+        }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "PublicDuel": {
+      "title": "PublicDuel",
+      "description": "A shared ghost run challenge that friends can race directly in-game.",
+      "type": "object",
+      "properties": {
+        "levelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target stage ID."
+        },
+        "levelTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Display title of the stage."
+        },
+        "authorNick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Display nickname of the challenger."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the challenger."
+        },
+        "pct": {
+          "type": "integer",
+          "description": "Progress percentage achieved (0..100)."
+        },
+        "time": {
+          "type": "number",
+          "description": "Run duration in seconds."
+        },
+        "pts": {
+          "type": "array",
+          "description": "Sampled ghost points (<= 360 entries)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this duel is publicly browseable."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "levelId",
+        "levelTitle",
+        "authorNick",
+        "authorUid",
+        "pct",
+        "time",
+        "pts",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OnlinePresence": {
+      "title": "OnlinePresence",
+      "description": "Public online status heartbeat for players currently in the server lobby, playing, or dueling.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the online player."
+        },
+        "nick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Display nickname of the player."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["lobby", "playing", "duel"],
+          "description": "Current activity state of the player."
+        },
+        "levelTitle": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Current stage title if playing or dueling."
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Hex skin color shown in the online list and live duel ghost."
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether the player is currently connected."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest heartbeat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "uid",
+        "nick",
+        "status",
+        "levelTitle",
+        "color",
+        "isOnline",
+        "lastSeenAt",
+        "updatedAt"
+      ]
+    },
+    "DuelInvite": {
+      "title": "DuelInvite",
+      "description": "Real-time 1:1 play invitation sent from one online player to another.",
+      "type": "object",
+      "properties": {
+        "fromUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Sender Firebase Auth UID."
+        },
+        "fromNick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Sender display nickname."
+        },
+        "toUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Recipient Firebase Auth UID."
+        },
+        "toNick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Recipient display nickname."
+        },
+        "levelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stage ID for the invited duel."
+        },
+        "levelTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Stage title for the invited duel."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined", "cancelled"],
+          "description": "Invitation state."
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Match room ID created when accepted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "fromUid",
+        "fromNick",
+        "toUid",
+        "toNick",
+        "levelId",
+        "levelTitle",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LiveMatch": {
+      "title": "LiveMatch",
+      "description": "Live 1:1 duel room pairing host and guest on the same stage.",
+      "type": "object",
+      "properties": {
+        "levelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stage ID for the match."
+        },
+        "levelTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Stage display title."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Inviter UID."
+        },
+        "hostNick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Inviter nickname."
+        },
+        "guestUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Accepter UID."
+        },
+        "guestNick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Accepter nickname."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["countdown", "playing", "finished"],
+          "description": "Match lifecycle status."
+        },
+        "winnerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the winning player."
+        },
+        "startAtMs": {
+          "type": "number",
+          "description": "Epoch milliseconds timestamp when the race starts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "levelId",
+        "levelTitle",
+        "hostUid",
+        "hostNick",
+        "guestUid",
+        "guestNick",
+        "status",
+        "startAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchPlayerState": {
+      "title": "MatchPlayerState",
+      "description": "Live position snapshot for one participant inside a 1:1 duel match.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Participant Firebase Auth UID."
+        },
+        "nick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Participant display nickname."
+        },
+        "x": {
+          "type": "number",
+          "description": "World X position in tiles."
+        },
+        "y": {
+          "type": "number",
+          "description": "World Y position in tiles."
+        },
+        "mode": {
+          "type": "integer",
+          "description": "Current vehicle mode index (0..7)."
+        },
+        "gravDir": {
+          "type": "integer",
+          "description": "Gravity direction (-1 or 1)."
+        },
+        "pct": {
+          "type": "number",
+          "description": "Progress percentage (0..100)."
+        },
+        "dead": {
+          "type": "boolean",
+          "description": "Whether the participant just crashed."
+        },
+        "finished": {
+          "type": "boolean",
+          "description": "Whether the participant reached 100%."
+        },
+        "finishTime": {
+          "type": "number",
+          "description": "Clear time in seconds if finished."
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Player skin hex color."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the state update."
+        }
+      },
+      "required": [
+        "uid",
+        "nick",
+        "x",
+        "y",
+        "mode",
+        "gravDir",
+        "pct",
+        "dead",
+        "finished",
+        "finishTime",
+        "color",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/communityLevels/{levelId}": {
+      "schema": { "$ref": "#/entities/CommunityLevel" },
+      "description": "Publicly shared user-created maps synced across all devices."
+    },
+    "/communityLevels/{levelId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/LevelLike" },
+      "description": "Per-user like marker synchronized atomically with the parent map likes count."
+    },
+    "/duels/{duelId}": {
+      "schema": { "$ref": "#/entities/PublicDuel" },
+      "description": "Public ghost duel records synced across devices so friends can race directly."
+    },
+    "/presence/{uid}": {
+      "schema": { "$ref": "#/entities/OnlinePresence" },
+      "description": "Online server players list updated by client heartbeat."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/DuelInvite" },
+      "description": "Real-time 1:1 duel invitations scoped to sender and recipient."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/LiveMatch" },
+      "description": "Live 1:1 duel match metadata scoped to host and guest."
+    },
+    "/matches/{matchId}/players/{uid}": {
+      "schema": { "$ref": "#/entities/MatchPlayerState" },
+      "description": "Real-time position state for each participant inside a 1:1 duel."
+    }
+  }
+}
